@@ -90,11 +90,14 @@ class DeveloperInfo {
     ),
   ];
 
-  // Contacto (pendiente de completar).
+  // Contacto (GitHub y LinkedIn: pendientes; vacíos se ocultan).
   static const String githubUrl = '';
   static const String linkedinUrl = '';
-  static const String email = '';
+  static const String email = 'callaelmer56@gmail.com';
 
   /// Número con código de país, solo dígitos (p. ej. 591XXXXXXXX).
-  static const String whatsapp = '';
+  static const String whatsapp = '59168188265';
+
+  /// El número como se muestra.
+  static const String whatsappDisplay = '+591 68188265';
 }

@@ -46,7 +46,7 @@ class DeveloperScreen extends StatelessWidget {
         _Contact(
           icon: Icons.chat_outlined,
           title: 'WhatsApp',
-          subtitle: '+${DeveloperInfo.whatsapp}',
+          subtitle: DeveloperInfo.whatsappDisplay,
           uri: Uri.parse('https://wa.me/${DeveloperInfo.whatsapp}'),
         ),
     ];
