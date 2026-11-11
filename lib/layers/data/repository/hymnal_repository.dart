@@ -40,7 +40,8 @@ class HymnalRepositoryImpl implements HymnalRepository {
     if (_cachedHymns.containsKey(hymnalId)) return _cachedHymns[hymnalId]!;
 
     final hymnals = await getHymnals();
-    final hymnal = hymnals.firstWhere((h) => h.id == hymnalId);
+    final hymnal = hymnals.where((h) => h.id == hymnalId).firstOrNull;
+    if (hymnal == null) return const []; // Himnario desconocido.
 
     final jsonString = await rootBundle.loadString(
       'assets/hymns/${hymnal.hymnsFileName}',
@@ -59,7 +60,8 @@ class HymnalRepositoryImpl implements HymnalRepository {
     }
 
     final hymnals = await getHymnals();
-    final hymnal = hymnals.firstWhere((h) => h.id == hymnalId);
+    final hymnal = hymnals.where((h) => h.id == hymnalId).firstOrNull;
+    if (hymnal == null) return const []; // Himnario desconocido.
 
     final jsonString = await rootBundle.loadString(
       'assets/hymns/${hymnal.thematicHymnsFileName}',
@@ -89,11 +91,7 @@ class HymnalRepositoryImpl implements HymnalRepository {
   @override
   Future<Hymn?> getHymnByNumber(String hymnalId, int number) async {
     final hymns = await getHymns(hymnalId);
-    try {
-      return hymns.firstWhere((h) => h.number == number);
-    } catch (e) {
-      return null;
-    }
+    return hymns.where((h) => h.number == number).firstOrNull;
   }
 
   @override

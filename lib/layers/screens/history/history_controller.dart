@@ -51,11 +51,11 @@ abstract class _HistoryController extends State<HistoryScreen> {
   }
 
   String _getHymnalName(String hymnalId) {
-    final hymnal = _settingsService.hymnals.firstWhere(
-      (h) => h.id == hymnalId,
-      orElse: () => _settingsService.hymnals.first,
-    );
-    return hymnal.name;
+    final hymnals = _settingsService.hymnals;
+    final hymnal =
+        hymnals.where((h) => h.id == hymnalId).firstOrNull ??
+        hymnals.firstOrNull;
+    return hymnal?.name ?? '';
   }
 
   /// Fecha en el formato del idioma (p. ej. "10 nov 2026").

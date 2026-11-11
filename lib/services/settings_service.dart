@@ -33,10 +33,9 @@ class SettingsService extends ChangeNotifier {
 
     final savedHymnalId = await _settingsRepository.getSelectedHymnalId();
     if (savedHymnalId != null) {
-      _selectedHymnal = _hymnals.firstWhere(
-        (h) => h.id == savedHymnalId,
-        orElse: () => _hymnals.first,
-      );
+      _selectedHymnal =
+          _hymnals.where((h) => h.id == savedHymnalId).firstOrNull ??
+          _hymnals.firstOrNull;
     } else {
       // First launch: Auto-select based on language
       final locale = WidgetsBinding.instance.platformDispatcher.locale;
@@ -49,10 +48,7 @@ class SettingsService extends ChangeNotifier {
           .where((h) => h.twoLetterIsoLanguageName == langCode)
           .firstOrNull;
 
-      _selectedHymnal = _hymnals.firstWhere(
-        (h) => h.id == match?.id,
-        orElse: () => _hymnals.first,
-      );
+      _selectedHymnal = match ?? _hymnals.firstOrNull;
 
       debugPrint(
         '[SettingsService] Auto-selected hymnal: ${_selectedHymnal?.id}',
@@ -75,7 +71,12 @@ class SettingsService extends ChangeNotifier {
   }
 
   Future<void> selectHymnal(String hymnalId) async {
-    _selectedHymnal = _hymnals.firstWhere((h) => h.id == hymnalId);
+    final hymnal = _hymnals.where((h) => h.id == hymnalId).firstOrNull;
+    if (hymnal == null) {
+      debugPrint('[SettingsService] Himnario desconocido: $hymnalId');
+      return;
+    }
+    _selectedHymnal = hymnal;
     await _settingsRepository.setSelectedHymnalId(hymnalId);
     notifyListeners();
   }

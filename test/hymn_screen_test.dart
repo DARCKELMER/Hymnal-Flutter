@@ -132,4 +132,39 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
+
+  testWidgets('Himno inexistente: mensaje, sin cerrar la app', (tester) async {
+    tester.view.physicalSize = const Size(390, 844) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => GetIt.I<SettingsService>().initialize());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const GlassScope(
+          tintAmount: 0,
+          child: HymnScreen(
+            hymnalId: 'es-newVersion',
+            hymnNumber: 99999,
+            skipHistory: true,
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('Himno no encontrado').evaluate().isNotEmpty) break;
+    }
+    expect(find.text('Himno no encontrado'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
 }

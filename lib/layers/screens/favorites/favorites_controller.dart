@@ -15,11 +15,11 @@ abstract class _FavoritesController extends State<FavoritesScreen> {
   }
 
   String _getHymnalName(String hymnalId) {
-    final hymnal = _settingsService.hymnals.firstWhere(
-      (h) => h.id == hymnalId,
-      orElse: () => _settingsService.hymnals.first,
-    );
-    return hymnal.name;
+    final hymnals = _settingsService.hymnals;
+    final hymnal =
+        hymnals.where((h) => h.id == hymnalId).firstOrNull ??
+        hymnals.firstOrNull;
+    return hymnal?.name ?? '';
   }
 
   Future<void> _onFavoriteTapped(FavoriteHymn favorite) async {

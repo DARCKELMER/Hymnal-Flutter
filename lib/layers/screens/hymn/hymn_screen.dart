@@ -22,6 +22,7 @@ import 'package:hymnal_app/widgets/glass/glass_card.dart';
 import 'package:hymnal_app/widgets/glass/glass_controls.dart';
 import 'package:hymnal_app/widgets/glass/glass_icon_button.dart';
 import 'package:hymnal_app/widgets/glass/glass_pill.dart';
+import 'package:hymnal_app/widgets/glass/glass_screen_header.dart';
 import 'package:hymnal_app/widgets/glass/glass_segmented.dart';
 import 'package:hymnal_app/widgets/glass/glass_zone.dart';
 import 'package:hymnal_app/widgets/glass/liquid_play_button.dart';
@@ -67,6 +68,39 @@ class _HymnScreenState extends _HymnController {
     final hymn = _hymn;
     final hymns = _allHymns;
     final controller = _pageController;
+    if (_notFound) {
+      final l10n = AppLocalizations.of(context)!;
+      return AppScaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: GlassZone(
+                    child: GlassIconButton(
+                      icon: Icons.chevron_left_rounded,
+                      semanticLabel: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: GlassEmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: l10n.hymnNotFound,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (hymn == null || hymns == null || controller == null) {
       return const AppScaffold(
         body: Center(child: CircularProgressIndicator()),

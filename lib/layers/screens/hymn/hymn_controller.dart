@@ -14,6 +14,9 @@ abstract class _HymnController extends State<HymnScreen> {
   List<Hymn>? _allHymns;
   bool _isFavorite = false;
 
+  /// El himno pedido no existe.
+  bool _notFound = false;
+
   /// Temas del himnario (para la etiqueta "HIMNO 1 · ADORACIÓN …").
   List<ThematicCategory> _thematic = const [];
 
@@ -50,10 +53,22 @@ abstract class _HymnController extends State<HymnScreen> {
 
   Future<void> _loadData() async {
     final hymnals = await _repository.getHymnals();
-    _hymnal = hymnals.firstWhere((h) => h.id == widget.hymnalId);
-
-    _allHymns = await _repository.getHymns(widget.hymnalId);
-    _hymn = _allHymns!.firstWhere((h) => h.number == widget.hymnNumber);
+    final hymnal = hymnals.where((h) => h.id == widget.hymnalId).firstOrNull;
+    final allHymns = hymnal == null
+        ? const <Hymn>[]
+        : await _repository.getHymns(widget.hymnalId);
+    final hymn = allHymns
+        .where((h) => h.number == widget.hymnNumber)
+        .firstOrNull;
+    if (hymnal == null || hymn == null) {
+      // Himnario o himno inexistente (p. ej. un favorito de un himnario
+      // que ya no está): mensaje en lugar de cerrar la app.
+      if (mounted) setState(() => _notFound = true);
+      return;
+    }
+    _hymnal = hymnal;
+    _allHymns = allHymns;
+    _hymn = hymn;
 
     try {
       _thematic = await _repository.getThematicList(widget.hymnalId);
