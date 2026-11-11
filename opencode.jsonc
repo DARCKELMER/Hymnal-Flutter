@@ -12,7 +12,7 @@
         "-y",
         "@upstash/context7-mcp",
         "--api-key",
-        "ctx7sk-bd9f0ab5-6f91-48f6-915c-559d9ffec3d3",
+        "{env:CONTEXT7_API_KEY}",
       ],
       "enabled": true,
     },
