@@ -66,7 +66,7 @@ void main() {
     ]) {
       expect(find.text(skill), findsOneWidget, reason: skill);
     }
-    // Contacto: correo y WhatsApp (GitHub y LinkedIn aún sin enlace).
+    // Contacto: LinkedIn, correo y WhatsApp (GitHub aún sin enlace).
     await tester.dragUntilVisible(
       find.text('WhatsApp'),
       find.byType(ListView),
@@ -74,6 +74,7 @@ void main() {
     );
     expect(find.text(DeveloperInfo.email), findsOneWidget);
     expect(find.text(DeveloperInfo.whatsappDisplay), findsOneWidget);
+    expect(find.text('LinkedIn'), findsOneWidget);
     expect(find.text('GitHub'), findsNothing);
     expect(tester.takeException(), isNull);
   });

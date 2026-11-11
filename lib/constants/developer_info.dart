@@ -90,9 +90,10 @@ class DeveloperInfo {
     ),
   ];
 
-  // Contacto (GitHub y LinkedIn: pendientes; vacíos se ocultan).
+  // Contacto (GitHub: pendiente; vacío se oculta).
   static const String githubUrl = '';
-  static const String linkedinUrl = '';
+  static const String linkedinUrl =
+      'https://www.linkedin.com/in/elmer-calla-huayhua-a49864407';
   static const String email = 'callaelmer56@gmail.com';
 
   /// Número con código de país, solo dígitos (p. ej. 591XXXXXXXX).
