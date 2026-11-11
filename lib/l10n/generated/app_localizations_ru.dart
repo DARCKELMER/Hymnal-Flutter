@@ -587,5 +587,5 @@ class AppLocalizationsRu extends AppLocalizations {
   String get developerCloudDevOps => 'Cloud DevOps';
 
   @override
-  String get developerLinux => 'Администрирование серверов Linux';
+  String get developerLinux => 'Серверы Linux';
 }

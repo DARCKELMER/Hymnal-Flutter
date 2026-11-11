@@ -799,7 +799,7 @@
   "@developerCloudDevOps": {
     "description": "Developer profile screen."
   },
-  "developerLinux": "Linux server administration",
+  "developerLinux": "Linux servers",
   "@developerLinux": {
     "description": "Developer profile screen."
   }

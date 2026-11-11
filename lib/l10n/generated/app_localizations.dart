@@ -1155,7 +1155,7 @@ abstract class AppLocalizations {
   /// Developer profile screen.
   ///
   /// In en, this message translates to:
-  /// **'Linux server administration'**
+  /// **'Linux servers'**
   String get developerLinux;
 }
 

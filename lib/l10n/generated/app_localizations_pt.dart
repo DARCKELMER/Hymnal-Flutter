@@ -588,5 +588,5 @@ class AppLocalizationsPt extends AppLocalizations {
   String get developerCloudDevOps => 'Cloud DevOps';
 
   @override
-  String get developerLinux => 'Administração de servidores Linux';
+  String get developerLinux => 'Servidores Linux';
 }

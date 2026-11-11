@@ -55,7 +55,7 @@ void main() {
     expect(find.byType(Image), findsOneWidget); // La foto.
     expect(find.byType(SvgPicture), findsNWidgets(8)); // Los logos.
     for (final skill in [
-      'Administración de servidores Linux',
+      'Servidores Linux',
       'Docker',
       'Kubernetes',
       'n8n',
