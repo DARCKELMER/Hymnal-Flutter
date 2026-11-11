@@ -55,10 +55,14 @@ class HymnScreen extends StatefulWidget {
 }
 
 class _HymnScreenState extends _HymnController {
-  HymnLayout _layout(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    if (size.shortestSide < 600) return HymnLayout.phone;
-    return size.width > size.height
+  /// Diseño según el espacio **del himno** (no de toda la pantalla): en
+  /// pantalla dividida o como panel de detalle puede ser angosto.
+  HymnLayout _layout(BuildContext context, Size space) {
+    final screen = MediaQuery.sizeOf(context);
+    if (screen.shortestSide < 600 || space.width < 600) {
+      return HymnLayout.phone;
+    }
+    return space.width > space.height
         ? HymnLayout.tabletLandscape
         : HymnLayout.tabletPortrait;
   }
@@ -106,7 +110,24 @@ class _HymnScreenState extends _HymnController {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    final layout = _layout(context);
+    return LayoutBuilder(
+      builder: (context, constraints) => _content(
+        context,
+        hymn,
+        hymns,
+        controller,
+        _layout(context, constraints.biggest),
+      ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    Hymn hymn,
+    List<Hymn> hymns,
+    PageController controller,
+    HymnLayout layout,
+  ) {
     final hasAudio =
         _hasVersion(hymn, instrumental: true) ||
         _hasVersion(hymn, instrumental: false);

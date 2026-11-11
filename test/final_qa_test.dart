@@ -128,4 +128,36 @@ void main() {
       await close(tester);
     });
   }
+
+  // Pantalla dividida al 50 % en la tableta (846 dp): dos columnas y el
+  // himno en un panel angosto. Debe usar el diseño de celular.
+  testWidgets('Himno en panel angosto de tableta: diseño de celular', (
+    tester,
+  ) async {
+    final errors = await pumpScreen(
+      tester,
+      const Row(
+        children: [
+          Spacer(),
+          SizedBox(
+            width: 470,
+            child: HymnScreen(
+              hymnalId: 'es-newVersion',
+              hymnNumber: 1,
+              skipHistory: true,
+            ),
+          ),
+        ],
+      ),
+      size: const Size(846, 1056),
+    );
+    expect(
+      errors.map((e) => e.exceptionAsString().split('\n').first),
+      isEmpty,
+    );
+    expect(find.text('Cantad alegres al Señor'), findsWidgets);
+    // "‹ Himno 1 de 614 ›" es solo del diseño de tableta.
+    expect(find.textContaining('de 614'), findsNothing);
+    await close(tester);
+  });
 }
