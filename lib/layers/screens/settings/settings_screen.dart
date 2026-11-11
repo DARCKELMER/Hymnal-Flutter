@@ -494,42 +494,52 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
     final subtitle = this.subtitle;
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          style: GlassTypography.listRow(tokens.textPrimary, selected: true),
+        ),
+        if (subtitle != null)
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontFamily: GlassTypography.ui,
+              fontSize: 13,
+              color: tokens.textSecondary,
+            ),
+          ),
+      ],
+    );
+    final toggle = GlassSwitch(value: value, onChanged: onChanged);
+    // Con la letra del sistema grande, el interruptor le quita tanto ancho
+    // al texto que las palabras largas ("automáticamente") se parten:
+    // el texto usa todo el ancho y el interruptor va debajo, a la derecha.
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 15;
     return MergeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onChanged(!value),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      title,
-                      style: GlassTypography.listRow(
-                        tokens.textPrimary,
-                        selected: true,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontFamily: GlassTypography.ui,
-                          fontSize: 13,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
+                    texts,
+                    const SizedBox(height: 6),
+                    Align(alignment: Alignment.centerRight, child: toggle),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: texts),
+                    const SizedBox(width: 12),
+                    toggle,
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              GlassSwitch(value: value, onChanged: onChanged),
-            ],
-          ),
         ),
       ),
     );

@@ -50,6 +50,20 @@ class GlassSegmented<T> extends StatelessWidget {
     );
   }
 
+  /// La gota de un segmentado está **siempre** a la vista sobre la foto
+  /// (en la barra de pestañas solo al tocar): con la lente clara de la
+  /// barra, un paisaje muy cargado se ve ruidoso detrás de la etiqueta.
+  /// Aquí lleva un desenfoque leve y menos refracción en el borde.
+  static const restingLoupeSettings = LiquidGlassSettings(
+    refractionHeight: 12,
+    refractionAmount: 6,
+    refractionFitsShape: false,
+    dispersion: -.12,
+    frost: 3,
+    contourStrength: .3,
+    backdropShrink: 0.08,
+  );
+
   /// Límite de crecimiento de las etiquetas con la letra del sistema.
   static const double maxTextScale = 1.3;
 
@@ -67,6 +81,7 @@ class GlassSegmented<T> extends StatelessWidget {
           height: height,
           tint: tokens.vivid,
           restingDrop: true,
+          loupeSettings: restingLoupeSettings,
           restingIconScale: 1.04,
           labelFontSize: withIcons ? 11 : 14,
         ),
