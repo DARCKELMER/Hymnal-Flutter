@@ -206,7 +206,7 @@
   "sectionBackground": "Фон",
   "credits": "Благодарности",
   "creditsBasedOn": "Основано на Hymnal-Flutter от Isaac R. (GoGoShift).",
-  "creditsRedesign": "Редизайн Liquid Glass.",
+  "creditsRedesign": "Дизайн Liquid Glass: Elmer Calla Huayhua.",
   "pageOfTotal": "Страница {page} из {total}",
   "@pageOfTotal": {
     "placeholders": {
@@ -227,5 +227,15 @@
   "backgroundPerHymn": "Каждый гимн",
   "backgroundEvery5Min": "5 мин",
   "changeBackground": "Сменить пейзаж",
-  "photoCredits": "Фоновые фото"
+  "photoCredits": "Фоновые фото",
+  "developer": "Разработчик",
+  "developerSubtitle": "Кто переработал приложение",
+  "developerRole": "Системный инженер · Cloud DevOps",
+  "developerRedesign": "Автор дизайна Liquid Glass этого приложения",
+  "developerSpecialty": "Специализация",
+  "developerStack": "Разработка",
+  "developerContact": "Контакты",
+  "developerEmail": "Почта",
+  "developerCloudDevOps": "Cloud DevOps",
+  "developerLinux": "Администрирование серверов Linux"
 }

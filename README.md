@@ -115,10 +115,9 @@ flutter build ios --release
 |---------|---------|
 | `get_it` | Dependency injection |
 | `just_audio` | Audio playback engine |
-| `just_audio_background` | Background audio support |
+| `audio_service` | Background audio and media notification |
 | `shared_preferences` | Local storage |
-| `flutter_svg` | SVG support |
-| `photo_view` | Zoomable images for sheet music |
+| `liquid_glass_renderer` | Liquid Glass effect (MIT) |
 | `share_plus` | Share functionality |
 | `equatable` | Value-based equality for models |
 

@@ -206,7 +206,7 @@
   "sectionBackground": "Fundo",
   "credits": "Créditos",
   "creditsBasedOn": "Baseado no Hymnal-Flutter de Isaac R. (GoGoShift).",
-  "creditsRedesign": "Redesenho Liquid Glass.",
+  "creditsRedesign": "Redesenho Liquid Glass por Elmer Calla Huayhua.",
   "pageOfTotal": "Página {page} de {total}",
   "@pageOfTotal": {
     "placeholders": {
@@ -227,5 +227,15 @@
   "backgroundPerHymn": "Cada hino",
   "backgroundEvery5Min": "5 min",
   "changeBackground": "Mudar paisagem",
-  "photoCredits": "Fotos de fundo"
+  "photoCredits": "Fotos de fundo",
+  "developer": "Desenvolvedor",
+  "developerSubtitle": "Quem redesenhou este app",
+  "developerRole": "Engenheiro de Sistemas · Cloud DevOps",
+  "developerRedesign": "Autor do redesenho Liquid Glass deste app",
+  "developerSpecialty": "Especialidade",
+  "developerStack": "Desenvolvimento",
+  "developerContact": "Contato",
+  "developerEmail": "E-mail",
+  "developerCloudDevOps": "Cloud DevOps",
+  "developerLinux": "Administração de servidores Linux"
 }

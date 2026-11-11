@@ -524,7 +524,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Basado en Hymnal-Flutter de Isaac R. (GoGoShift).';
 
   @override
-  String get creditsRedesign => 'Rediseño Liquid Glass.';
+  String get creditsRedesign =>
+      'Rediseño Liquid Glass por Elmer Calla Huayhua.';
 
   @override
   String pageOfTotal(int page, int total) {
@@ -560,4 +561,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get photoCredits => 'Fotos de fondo';
+
+  @override
+  String get developer => 'Desarrollador';
+
+  @override
+  String get developerSubtitle => 'Quién rediseñó esta app';
+
+  @override
+  String get developerRole => 'Ingeniero de Sistemas · Cloud DevOps';
+
+  @override
+  String get developerRedesign => 'Autor del rediseño Liquid Glass de esta app';
+
+  @override
+  String get developerSpecialty => 'Especialidad';
+
+  @override
+  String get developerStack => 'Desarrollo';
+
+  @override
+  String get developerContact => 'Contacto';
+
+  @override
+  String get developerEmail => 'Correo';
+
+  @override
+  String get developerCloudDevOps => 'Cloud DevOps';
+
+  @override
+  String get developerLinux => 'Administración de servidores Linux';
 }

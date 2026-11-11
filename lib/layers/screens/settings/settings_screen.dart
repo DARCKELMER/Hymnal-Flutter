@@ -5,8 +5,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:hymnal_app/constants/app_links.dart';
+import 'package:hymnal_app/constants/developer_info.dart';
 import 'package:hymnal_app/core/constants/app_assets.dart';
 import 'package:hymnal_app/l10n/generated/app_localizations.dart';
+import 'package:hymnal_app/layers/screens/developer/developer_screen.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_catalog_screen.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_lab_screen.dart';
 import 'package:hymnal_app/services/background_service.dart';
@@ -207,6 +209,16 @@ class _SettingsScreenState extends _SettingsController {
                         icon: Icons.star_outline_rounded,
                         title: l10n.rateApp,
                         onTap: _showRateOptions,
+                      ),
+                      _Row(
+                        icon: Icons.person_outline_rounded,
+                        title: l10n.developer,
+                        subtitle: DeveloperInfo.name,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DeveloperScreen(),
+                          ),
+                        ),
                       ),
                       _Row(
                         icon: Icons.favorite_outline_rounded,

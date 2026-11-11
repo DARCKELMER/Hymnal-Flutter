@@ -1029,7 +1029,7 @@ abstract class AppLocalizations {
   /// Credits text for the redesign
   ///
   /// In en, this message translates to:
-  /// **'Liquid Glass redesign.'**
+  /// **'Liquid Glass redesign by Elmer Calla Huayhua.'**
   String get creditsRedesign;
 
   /// Sheet music page indicator
@@ -1097,6 +1097,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Background photos'**
   String get photoCredits;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developer;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Who redesigned this app'**
+  String get developerSubtitle;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Systems Engineer · Cloud DevOps'**
+  String get developerRole;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Author of this app’s Liquid Glass redesign'**
+  String get developerRedesign;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty'**
+  String get developerSpecialty;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get developerStack;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get developerContact;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get developerEmail;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud DevOps'**
+  String get developerCloudDevOps;
+
+  /// Developer profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux server administration'**
+  String get developerLinux;
 }
 
 class _AppLocalizationsDelegate

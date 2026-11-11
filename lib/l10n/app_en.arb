@@ -707,7 +707,7 @@
   "@creditsBasedOn": {
     "description": "Credits text naming the original project"
   },
-  "creditsRedesign": "Liquid Glass redesign.",
+  "creditsRedesign": "Liquid Glass redesign by Elmer Calla Huayhua.",
   "@creditsRedesign": {
     "description": "Credits text for the redesign"
   },
@@ -762,5 +762,45 @@
   "photoCredits": "Background photos",
   "@photoCredits": {
     "description": "Heading of the photo credits list"
+  },
+  "developer": "Developer",
+  "@developer": {
+    "description": "Developer profile screen."
+  },
+  "developerSubtitle": "Who redesigned this app",
+  "@developerSubtitle": {
+    "description": "Developer profile screen."
+  },
+  "developerRole": "Systems Engineer · Cloud DevOps",
+  "@developerRole": {
+    "description": "Developer profile screen."
+  },
+  "developerRedesign": "Author of this app’s Liquid Glass redesign",
+  "@developerRedesign": {
+    "description": "Developer profile screen."
+  },
+  "developerSpecialty": "Specialty",
+  "@developerSpecialty": {
+    "description": "Developer profile screen."
+  },
+  "developerStack": "Development",
+  "@developerStack": {
+    "description": "Developer profile screen."
+  },
+  "developerContact": "Contact",
+  "@developerContact": {
+    "description": "Developer profile screen."
+  },
+  "developerEmail": "Email",
+  "@developerEmail": {
+    "description": "Developer profile screen."
+  },
+  "developerCloudDevOps": "Cloud DevOps",
+  "@developerCloudDevOps": {
+    "description": "Developer profile screen."
+  },
+  "developerLinux": "Linux server administration",
+  "@developerLinux": {
+    "description": "Developer profile screen."
   }
 }
