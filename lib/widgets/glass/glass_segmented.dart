@@ -51,15 +51,16 @@ class GlassSegmented<T> extends StatelessWidget {
   }
 
   /// La gota de un segmentado está **siempre** a la vista sobre la foto
-  /// (en la barra de pestañas solo al tocar): con la lente clara de la
-  /// barra, un paisaje muy cargado se ve ruidoso detrás de la etiqueta.
-  /// Aquí lleva un desenfoque leve y menos refracción en el borde.
+  /// (en la barra de pestañas solo al tocar): con la lente de la barra, un
+  /// paisaje muy cargado se ve ruidoso. Aquí refracta y separa colores
+  /// menos. Sin desenfoque: la lente también pasa sobre la etiqueta y la
+  /// volvería borrosa.
   static const restingLoupeSettings = LiquidGlassSettings(
     refractionHeight: 12,
     refractionAmount: 6,
     refractionFitsShape: false,
     dispersion: -.12,
-    frost: 3,
+    frost: 0,
     contourStrength: .3,
     backdropShrink: 0.08,
   );
