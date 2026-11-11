@@ -50,6 +50,12 @@ class GlassNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Etiquetas de navegación a tamaño fijo (como las barras de pestañas
+    // del sistema): con la letra al 200 % no caben en la barra de 64 dp.
+    return MediaQuery.withNoTextScaling(child: _rail(context));
+  }
+
+  Widget _rail(BuildContext context) {
     final tokens = GlassTokens.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -116,6 +116,12 @@ class _GlassTabBarState extends State<GlassTabBar>
 
   @override
   Widget build(BuildContext context) {
+    // Etiquetas de navegación a tamaño fijo (como las barras de pestañas
+    // del sistema): la barra tiene alto fijo.
+    return MediaQuery.withNoTextScaling(child: Builder(builder: _buildBar));
+  }
+
+  Widget _buildBar(BuildContext context) {
     if (widget.tabs.isEmpty) return _buildSearchOnly();
     const h = GlassTabBar.height;
     const gap = GlassTabBar.gap;
