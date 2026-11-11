@@ -627,6 +627,10 @@ class _LoupeTabBarState extends State<LoupeTabBar>
           // arrastre de la gota.
           final gestures = GestureDetector(
             behavior: HitTestBehavior.opaque,
+            // MODIFICADO: cada pestaña trae su propio botón accesible; el
+            // toque y el arrastre de la barra entera no se anuncian (eran
+            // un botón sin nombre para el lector de pantalla).
+            excludeFromSemantics: true,
             onTapUp: collapsed
                 ? (_) => widget.onCollapsedTap?.call()
                 : (details) => _release(_tabAt(details.localPosition)),

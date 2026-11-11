@@ -42,12 +42,25 @@ class GlassSegmented<T> extends StatelessWidget {
     final tokens = GlassTokens.of(context);
     final index = math.max(0, segments.indexWhere((s) => s.value == selected));
     final withIcons = segments.any((s) => s.icon != null);
+    // Alto fijo de 48 dp: con la letra del sistema muy grande las
+    // etiquetas crecen solo hasta 1,3× (como los segmentados nativos).
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: _bar(tokens, index, withIcons),
+    );
+  }
+
+  /// Límite de crecimiento de las etiquetas con la letra del sistema.
+  static const double maxTextScale = 1.3;
+
+  Widget _bar(GlassTokens tokens, int index, bool withIcons) {
     return SizedBox(
       height: height,
       child: LiquidGlassBlendGroup(
         child: LoupeTabBar(
           tabs: [
-            for (final s in segments) BottomBarTab(label: s.label, icon: s.icon),
+            for (final s in segments)
+              BottomBarTab(label: s.label, icon: s.icon),
           ],
           selectedIndex: index,
           onSelected: (i) => onChanged(segments[i].value),

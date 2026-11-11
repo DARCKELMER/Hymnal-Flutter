@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -158,12 +160,18 @@ class _HymnalCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
+    // Crece con la letra del sistema (nombre + detalle en dos líneas).
+    final scaler = MediaQuery.textScalerOf(context);
+    final h = math.max(
+      height,
+      (scaler.scale(17) + scaler.scale(13)) * 1.4 + 12,
+    );
     return LayoutBuilder(
       builder: (context, constraints) => LiquidGlassButton(
         semanticLabel: '$semanticLabel: $name',
         onTap: onTap,
-        size: Size(constraints.maxWidth, height),
-        shape: const LiquidRoundedSuperellipse(borderRadius: height / 2),
+        size: Size(constraints.maxWidth, h),
+        shape: LiquidRoundedSuperellipse(borderRadius: h / 2),
         interactionScale: 1.03,
         stretch: .2,
         child: Padding(
@@ -511,13 +519,19 @@ class _OpenButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: GlassTypography.ui,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+              // Con letra muy grande se reduce para caber en el botón.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: GlassTypography.ui,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),

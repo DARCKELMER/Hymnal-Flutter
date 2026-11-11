@@ -305,6 +305,13 @@ class _SettingsScreenState extends _SettingsController {
       fontSize: 13,
       color: tokens.textSecondary,
     );
+    final slider = GlassSlider(
+      value: forced ? 1 : _settingsService.glassTint,
+      activeColor: tokens.vivid,
+      onChanged: forced ? null : _settingsService.setGlassTint,
+      semanticFormatterCallback: (value) =>
+          '${l10n.glassTint}: ${(value * 100).round()} %',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -312,21 +319,32 @@ class _SettingsScreenState extends _SettingsController {
           l10n.glassTint,
           style: GlassTypography.listRow(tokens.textPrimary, selected: true),
         ),
-        Row(
-          children: [
-            Text(l10n.glassTransparent, style: caption),
-            Expanded(
-              child: GlassSlider(
-                value: forced ? 1 : _settingsService.glassTint,
-                activeColor: tokens.vivid,
-                onChanged: forced ? null : _settingsService.setGlassTint,
-                semanticFormatterCallback: (value) =>
-                    '${l10n.glassTint}: ${(value * 100).round()} %',
+        // Con la letra del sistema grande, "Transparente" y "Tintado" no
+        // caben a los lados: van debajo, en los extremos.
+        if (MediaQuery.textScalerOf(context).scale(10) > 13) ...[
+          slider,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: Text(l10n.glassTransparent, style: caption)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.glassTinted,
+                  style: caption,
+                  textAlign: TextAlign.end,
+                ),
               ),
-            ),
-            Text(l10n.glassTinted, style: caption),
-          ],
-        ),
+            ],
+          ),
+        ] else
+          Row(
+            children: [
+              Text(l10n.glassTransparent, style: caption),
+              Expanded(child: slider),
+              Text(l10n.glassTinted, style: caption),
+            ],
+          ),
         if (forced) Text(l10n.glassTintForced, style: caption),
       ],
     );
@@ -560,8 +578,10 @@ class _BackgroundGalleryState extends State<_BackgroundGallery> {
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
+    // Miniatura + espacio + nombre (que crece con la letra del sistema).
+    final nameHeight = MediaQuery.textScalerOf(context).scale(12) * 1.4;
     return SizedBox(
-      height: _BackgroundGallery.thumbHeight + 26,
+      height: _BackgroundGallery.thumbHeight + 8 + nameHeight,
       child: ListView.separated(
         controller: _scroll,
         scrollDirection: Axis.horizontal,
