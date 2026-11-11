@@ -62,18 +62,25 @@ class MyAudioHandler extends BaseAudioHandler with SeekHandler {
 
   PlaybackState _transformEvent(PlaybackEvent event) {
     return PlaybackState(
+      // Anterior / siguiente himno también desde la notificación, la
+      // pantalla de bloqueo y los auriculares.
       controls: [
+        MediaControl.skipToPrevious,
         MediaControl.rewind,
         if (_player.playing) MediaControl.pause else MediaControl.play,
-        MediaControl.stop,
         MediaControl.fastForward,
+        MediaControl.skipToNext,
+        MediaControl.stop,
       ],
       systemActions: const {
         MediaAction.seek,
         MediaAction.seekForward,
         MediaAction.seekBackward,
+        MediaAction.skipToPrevious,
+        MediaAction.skipToNext,
       },
-      androidCompactActionIndices: const [0, 1, 2],
+      // Vista compacta: anterior, reproducir/pausa, siguiente.
+      androidCompactActionIndices: const [0, 2, 4],
       processingState: const {
         ProcessingState.idle: AudioProcessingState.idle,
         ProcessingState.loading: AudioProcessingState.loading,
