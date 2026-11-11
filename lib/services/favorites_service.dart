@@ -9,6 +9,10 @@ class FavoritesService extends ChangeNotifier {
   List<FavoriteHymn> _favorites = [];
   bool _isLoading = false;
 
+  /// La lista en memoria ya se leyó al menos una vez.
+  bool _loaded = false;
+  Future<void>? _firstLoad;
+
   List<FavoriteHymn> get favorites => _favorites;
   bool get isLoading => _isLoading;
 
@@ -17,8 +21,19 @@ class FavoritesService extends ChangeNotifier {
     notifyListeners();
 
     _favorites = await _repository.getFavorites();
+    _loaded = true;
 
     _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Primera lectura para [isFavorite]: avisa solo al terminar (un aviso
+  /// antes de empezar haría que los oyentes volvieran a consultar).
+  Future<void> _readFirst() async {
+    final favorites = await _repository.getFavorites();
+    if (_loaded) return; // loadFavorites() llegó antes.
+    _favorites = favorites;
+    _loaded = true;
     notifyListeners();
   }
 
@@ -49,8 +64,21 @@ class FavoritesService extends ChangeNotifier {
     await loadFavorites();
   }
 
+  /// Consulta la lista en memoria (la carga la primera vez), sin leer y
+  /// decodificar las preferencias en cada consulta.
   Future<bool> isFavorite(String hymnalId, int hymnNumber) async {
-    return await _repository.isFavorite(hymnalId, hymnNumber);
+    if (!_loaded) {
+      try {
+        await (_firstLoad ??= _readFirst());
+      } catch (e) {
+        _firstLoad = null; // Se reintenta en la próxima consulta.
+        debugPrint('[FavoritesService] No se pudieron leer: $e');
+        return false;
+      }
+    }
+    return _favorites.any(
+      (f) => f.hymnalId == hymnalId && f.hymnNumber == hymnNumber,
+    );
   }
 
   Future<void> toggleFavorite(
