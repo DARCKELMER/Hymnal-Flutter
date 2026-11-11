@@ -31,6 +31,9 @@ abstract class _HymnController extends State<HymnScreen> {
     super.initState();
 
     _favoritesService.addListener(_onFavoritesChanged);
+    // Pantalla encendida mientras el himno esté abierto (si el ajuste lo
+    // pide).
+    ScreenAwake.acquire();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
@@ -110,14 +113,6 @@ abstract class _HymnController extends State<HymnScreen> {
         _hymn!.number,
         _hymn!.title,
       );
-    }
-
-    if (_settingsService.keepScreenOn) {
-      try {
-        await WakelockPlus.enable();
-      } catch (e) {
-        debugPrint('Warning: Failed to enable wakelock: $e');
-      }
     }
 
     if (mounted) setState(() {});
@@ -368,11 +363,7 @@ ${_hymn!.content}''';
   @override
   void dispose() {
     _favoritesService.removeListener(_onFavoritesChanged);
-    try {
-      WakelockPlus.disable();
-    } catch (e) {
-      debugPrint('Warning: Failed to disable wakelock: $e');
-    }
+    ScreenAwake.release();
     _pageController?.dispose();
     super.dispose();
   }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:hymnal_app/constants/app_links.dart';
 import 'package:hymnal_app/core/constants/app_assets.dart';
@@ -11,6 +10,7 @@ import 'package:hymnal_app/l10n/generated/app_localizations.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_catalog_screen.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_lab_screen.dart';
 import 'package:hymnal_app/services/background_service.dart';
+import 'package:hymnal_app/services/screen_awake.dart';
 import 'package:hymnal_app/services/favorites_service.dart';
 import 'package:hymnal_app/services/history_service.dart';
 import 'package:hymnal_app/services/settings_service.dart';
@@ -157,7 +157,8 @@ class _SettingsScreenState extends _SettingsController {
                         value: _settingsService.keepScreenOn,
                         onChanged: (value) {
                           _settingsService.setKeepScreenOn(value);
-                          WakelockPlus.toggle(enable: value);
+                          // Se aplica a los himnos abiertos (si los hay).
+                          ScreenAwake.update();
                         },
                       ),
                     ],
