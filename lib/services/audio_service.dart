@@ -24,6 +24,15 @@ class AudioService extends ChangeNotifier {
   int _playRequestId = 0;
   double _speed = 1;
 
+  /// Último estado del reproductor (para actuar solo al cambiar).
+  audio.AudioProcessingState? _lastProcessing;
+
+  /// Pasando al siguiente himno al terminar (evita saltar dos veces).
+  bool _advancing = false;
+
+  /// Cargando un audio nuevo (su `idle` no es un "detener").
+  bool _settingSource = false;
+
   AudioPlayer get player => _handler.player;
   Hymn? get currentHymn => _currentHymn;
   Hymnal? get currentHymnal => _currentHymnal;
@@ -76,17 +85,38 @@ class AudioService extends ChangeNotifier {
 
       notifyListeners();
 
-      // Handle playback completion
-      if (state.processingState == audio.AudioProcessingState.completed) {
+      final previous = _lastProcessing;
+      _lastProcessing = state.processingState;
+
+      // Handle playback completion (solo al entrar en `completed`: el
+      // estado se repite con cada evento del reproductor).
+      if (state.processingState == audio.AudioProcessingState.completed &&
+          previous != audio.AudioProcessingState.completed) {
         if (_continuousPlay) {
+          if (_advancing) return; // Ya se está cargando el siguiente.
           debugPrint(
             '[AudioService] Playback completed, continuous play is ON — advancing to next hymn',
           );
-          skipNext();
+          _advancing = true;
+          skipNext().whenComplete(() => _advancing = false);
         } else {
           debugPrint('[AudioService] Playback completed, stopping playback');
           stop();
         }
+        return;
+      }
+
+      // Detenido desde fuera (botón "Detener" de la notificación): la
+      // barra del reproductor sale y se libera el himno, como al cerrarla.
+      if (state.processingState == audio.AudioProcessingState.idle &&
+          previous != audio.AudioProcessingState.idle &&
+          _currentHymn != null &&
+          !_isDismissing &&
+          !_settingSource) {
+        debugPrint('[AudioService] Stopped externally, dismissing player');
+        stop();
+        // Por si ninguna barra está a la vista para terminar la salida.
+        Future.delayed(const Duration(seconds: 2), finalizeDismiss);
       }
     });
     debugPrint('[AudioService] Initialized successfully');
@@ -197,6 +227,8 @@ class AudioService extends ChangeNotifier {
     }
 
     _isLoading = true;
+    // Un himno nuevo cancela la salida de la barra (si estaba saliendo).
+    _isDismissing = false;
     _currentHymn = hymn;
     _currentHymnal = hymnal;
     _currentUrl = url;
@@ -208,16 +240,21 @@ class AudioService extends ChangeNotifier {
         '[AudioService] Setting audio source... (Request ID: $requestId)',
       );
 
-      await _handler.setAudioSource(
-        url,
-        audio.MediaItem(
-          id: url,
-          album: hymnal.name,
-          title: hymn.title,
-          artist: 'Hymnal',
-          extras: {'hymnNumber': hymn.number, 'hymnalId': hymnal.id},
-        ),
-      );
+      _settingSource = true;
+      try {
+        await _handler.setAudioSource(
+          url,
+          audio.MediaItem(
+            id: url,
+            album: hymnal.name,
+            title: hymn.title,
+            artist: 'Hymnal',
+            extras: {'hymnNumber': hymn.number, 'hymnalId': hymnal.id},
+          ),
+        );
+      } finally {
+        _settingSource = false;
+      }
 
       // Check if this request is still the latest one
       if (requestId != _playRequestId) {
