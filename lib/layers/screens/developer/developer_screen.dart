@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:hymnal_app/constants/developer_info.dart';
@@ -123,17 +124,33 @@ class DeveloperScreen extends StatelessWidget {
                       ),
                       _Card(
                         title: l10n.developerSpecialty,
-                        child: _Chips(
-                          labels: [
-                            l10n.developerCloudDevOps,
-                            l10n.developerLinux,
-                            ...DeveloperInfo.devOpsTools,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _ToolChip(
+                              label: l10n.developerCloudDevOps,
+                              icon: Icons.cloud_outlined,
+                            ),
+                            _ToolChip(
+                              label: l10n.developerLinux,
+                              tool: DeveloperInfo.linux,
+                            ),
+                            for (final tool in DeveloperInfo.devOpsTools)
+                              _ToolChip(label: tool.name, tool: tool),
                           ],
                         ),
                       ),
                       _Card(
                         title: l10n.developerStack,
-                        child: const _Chips(labels: DeveloperInfo.devTools),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final tool in DeveloperInfo.devTools)
+                              _ToolChip(label: tool.name, tool: tool),
+                          ],
+                        ),
                       ),
                       if (contacts.isNotEmpty)
                         _Card(
@@ -242,27 +259,59 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// Etiquetas (habilidades y herramientas).
-class _Chips extends StatelessWidget {
-  const _Chips({required this.labels});
+/// Etiqueta de una habilidad o herramienta: su logo en un círculo blanco
+/// y el nombre. Con [tool], al tocarla abre su sitio oficial.
+class _ToolChip extends StatelessWidget {
+  const _ToolChip({required this.label, this.tool, this.icon});
 
-  final List<String> labels;
+  final String label;
+  final DeveloperTool? tool;
+
+  /// Ícono cuando no hay logo (p. ej. "Cloud DevOps").
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final label in labels)
+    final tool = this.tool;
+    final radius = BorderRadius.circular(999);
+    final chip = Container(
+      padding: const EdgeInsets.fromLTRB(5, 5, 14, 5),
+      decoration: BoxDecoration(
+        color: tokens.vivid.withValues(alpha: .14),
+        borderRadius: radius,
+        border: Border.all(color: tokens.vivid.withValues(alpha: .35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: tokens.vivid.withValues(alpha: .14),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: tokens.vivid.withValues(alpha: .35)),
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .12),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
+            child: tool != null
+                ? SvgPicture.asset(
+                    tool.logo,
+                    width: 17,
+                    height: 17,
+                    colorFilter: ColorFilter.mode(tool.color, BlendMode.srcIn),
+                    excludeFromSemantics: true,
+                  )
+                : Icon(icon, size: 17, color: const Color(0xFF4285F4)),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
             child: Text(
               label,
               style: TextStyle(
@@ -273,7 +322,32 @@ class _Chips extends StatelessWidget {
               ),
             ),
           ),
-      ],
+          if (tool != null) ...[
+            const SizedBox(width: 6),
+            Icon(
+              Icons.north_east_rounded,
+              size: 14,
+              color: tokens.textSecondary,
+            ),
+          ],
+        ],
+      ),
+    );
+    if (tool == null) return chip;
+    return Semantics(
+      link: true,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => launchUrl(
+            Uri.parse(tool.url),
+            mode: LaunchMode.externalApplication,
+          ),
+          child: chip,
+        ),
+      ),
     );
   }
 }

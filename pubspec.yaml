@@ -44,6 +44,7 @@ dependencies:
   # Utils
   equatable: ^2.0.5
   azlistview: ^2.0.0
+  flutter_svg: ^2.3.3
 
 flutter:
   # Localized messages:
@@ -57,6 +58,7 @@ flutter:
     - assets/musicSheets/
     - assets/background_image.png
     - assets/developer/
+    - assets/developer/logos/
     - assets/backgrounds/
     - assets/backgrounds/thumbs/
     - assets/app_icon.png

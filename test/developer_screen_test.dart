@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart' as audio;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hymnal_app/constants/developer_info.dart';
@@ -52,6 +53,7 @@ void main() {
     expect(find.text(DeveloperInfo.name), findsOneWidget);
     expect(find.text('Ingeniero de Sistemas · Cloud DevOps'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget); // La foto.
+    expect(find.byType(SvgPicture), findsNWidgets(8)); // Los logos.
     for (final skill in [
       'Administración de servidores Linux',
       'Docker',
