@@ -302,23 +302,28 @@ class _HymnScreenState extends _HymnController {
     final hymn = hymns[index];
     final section = _sectionOf(hymn.number);
     final next = index + 1 < hymns.length ? hymns[index + 1] : null;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(side, 4, side, 24),
-      child: Center(
+    // La letra se desliza dentro de la tarjeta (el título queda fijo).
+    return Padding(
+      padding: EdgeInsets.fromLTRB(side, 4, side, 12),
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HymnLyricsCard(
-                label: [l10n.hymnTitle(hymn.number), ?section].join(' · '),
-                title: hymn.title,
-                author: hymn.author,
-                content: hymn.content,
-                layout: layout,
-                userFontSize: _settingsService.fontSize,
-                onSelectionChanged: (text) => _selectedText = text,
-                contextMenu: _selectionMenu,
+              Flexible(
+                child: HymnLyricsCard(
+                  label: [l10n.hymnTitle(hymn.number), ?section].join(' · '),
+                  title: hymn.title,
+                  author: hymn.author,
+                  content: hymn.content,
+                  layout: layout,
+                  userFontSize: _settingsService.fontSize,
+                  onSelectionChanged: (text) => _selectedText = text,
+                  contextMenu: _selectionMenu,
+                ),
               ),
               if (layout == HymnLayout.tabletPortrait && next != null) ...[
                 const SizedBox(height: GlassMetrics.gapL),

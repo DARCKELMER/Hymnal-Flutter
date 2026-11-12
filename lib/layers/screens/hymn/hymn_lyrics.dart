@@ -85,8 +85,14 @@ int splitStanzas(List<Stanza> stanzas) {
 /// ADORACIÓN Y ALABANZA" en el color de acento, título en Literata,
 /// autores y estrofas con su número en un círculo fino. En horizontal,
 /// si hay espacio, las estrofas van en dos columnas.
+///
+/// Con altura limitada, la etiqueta, el título y los autores quedan fijos
+/// y las estrofas se deslizan dentro de la tarjeta, que siempre se ve
+/// entera. Si queda letra abajo o arriba, se desvanece en ese borde (no
+/// se ve cortada). El cristal no va dentro de la máscara del fundido:
+/// ahí pierde su efecto.
 /// El texto se puede seleccionar (copiar / compartir con [contextMenu]).
-class HymnLyricsCard extends StatelessWidget {
+class HymnLyricsCard extends StatefulWidget {
   const HymnLyricsCard({
     required this.label,
     required this.title,
@@ -119,6 +125,13 @@ class HymnLyricsCard extends StatelessWidget {
   /// Ancho máximo de la tarjeta con dos columnas.
   static const double twoColumnMaxWidth = 1200;
 
+  /// Altura mínima para dejar fijo el título (si no, todo se desliza).
+  static const double _fixedHeaderMinHeight = 420;
+
+  /// Alto del fundido de la letra abajo y arriba (bajo el título).
+  static const double _bottomFade = 56;
+  static const double _topFade = 28;
+
   /// Si una tarjeta de [width] dp muestra la letra en dos columnas: solo
   /// en horizontal y si cada columna tiene unos 17 em de [fontSize] (ya
   /// escalado): una línea típica del himnario cabe sin partirse.
@@ -129,17 +142,80 @@ class HymnLyricsCard extends StatelessWidget {
   }
 
   @override
+  State<HymnLyricsCard> createState() => _HymnLyricsCardState();
+}
+
+class _HymnLyricsCardState extends State<HymnLyricsCard> {
+  /// Hay letra oculta (arriba, abajo).
+  final _hidden = ValueNotifier<(bool, bool)>((false, false));
+
+  @override
+  void dispose() {
+    _hidden.dispose();
+    super.dispose();
+  }
+
+  bool _onMetrics(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) return false;
+    _hidden.value = (metrics.extentBefore > 1, metrics.extentAfter > 1);
+    return false;
+  }
+
+  /// Degradado para [ShaderMask] (dstIn): opaco salvo [fade] dp en un
+  /// borde. Con [fade] 0 no oculta nada (el árbol no cambia: así no se
+  /// pierde la posición del desplazamiento).
+  static Shader _fadeShader(Rect rect, {double top = 0, double bottom = 0}) {
+    final h = rect.height <= 0 ? 1.0 : rect.height;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color(top > 0 ? 0x00000000 : 0xFF000000),
+        const Color(0xFF000000),
+        const Color(0xFF000000),
+        Color(bottom > 0 ? 0x00000000 : 0xFF000000),
+      ],
+      stops: [0, (top / h).clamp(0.0, .5), 1 - (bottom / h).clamp(0.0, .5), 1],
+    ).createShader(rect);
+  }
+
+  /// Desplazamiento con fundido arriba cuando hay letra oculta arriba.
+  Widget _scroller(Widget child) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _onMetrics(n.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _onMetrics(n.metrics),
+        child: ValueListenableBuilder<(bool, bool)>(
+          valueListenable: _hidden,
+          builder: (context, hidden, child) => ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => _fadeShader(
+              rect,
+              top: hidden.$1 ? HymnLyricsCard._topFade : 0,
+              bottom: hidden.$2 ? HymnLyricsCard._bottomFade : 0,
+            ),
+            child: child,
+          ),
+          child: SingleChildScrollView(child: child),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final widget = this.widget;
+    final layout = widget.layout;
     final tokens = GlassTokens.of(context);
     final lyrics = GlassTypography.lyrics(
       layout,
       tokens.textPrimary,
-      userFontSize: userFontSize,
+      userFontSize: widget.userFontSize,
     );
     final fontSize = lyrics.fontSize ?? 19;
     final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
-    final authors = authorsLine(author);
-    final stanzas = parseStanzas(content);
+    final authors = authorsLine(widget.author);
+    final stanzas = parseStanzas(widget.content);
 
     List<Widget> column(Iterable<Stanza> items) => [
       for (final stanza in items) ...[
@@ -148,74 +224,106 @@ class HymnLyricsCard extends StatelessWidget {
       ],
     ];
 
-    return LyricsCard(
-      tablet: layout != HymnLayout.phone,
-      child: SelectionArea(
-        onSelectionChanged: (content) =>
-            onSelectionChanged?.call(content?.plainText),
-        contextMenuBuilder: contextMenu,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final split =
-                twoColumns(layout, constraints.maxWidth + _cardPadding, scaled)
-                ? splitStanzas(stanzas)
-                : stanzas.length;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: TextStyle(
-                    fontFamily: GlassTypography.ui,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: .6,
-                    color: tokens.accent,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  title,
-                  style: GlassTypography.hymnTitle(layout, tokens.textPrimary),
-                ),
-                if (authors != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    authors,
-                    style: TextStyle(
-                      fontFamily: GlassTypography.ui,
-                      fontSize: 12,
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                if (split >= stanzas.length)
-                  ...column(stanzas)
-                else
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: column(stanzas.take(split)),
-                        ),
-                      ),
-                      const SizedBox(width: _columnGap),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: column(stanzas.skip(split)),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            );
-          },
+    final header = <Widget>[
+      Text(
+        widget.label.toUpperCase(),
+        style: TextStyle(
+          fontFamily: GlassTypography.ui,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: .6,
+          color: tokens.accent,
         ),
       ),
+      const SizedBox(height: 6),
+      Text(
+        widget.title,
+        style: GlassTypography.hymnTitle(layout, tokens.textPrimary),
+      ),
+      if (authors != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          authors,
+          style: TextStyle(
+            fontFamily: GlassTypography.ui,
+            fontSize: 12,
+            color: tokens.textSecondary,
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, outer) {
+        final bounded = outer.maxHeight.isFinite;
+        // Con letra del sistema muy grande el título ocuparía la tarjeta:
+        // entonces todo se desliza junto.
+        final fixedHeader =
+            bounded &&
+            outer.maxHeight >= HymnLyricsCard._fixedHeaderMinHeight &&
+            MediaQuery.textScalerOf(context).scale(10) <= 13;
+
+        final card = LyricsCard(
+          tablet: layout != HymnLayout.phone,
+          child: SelectionArea(
+            onSelectionChanged: (content) =>
+                widget.onSelectionChanged?.call(content?.plainText),
+            contextMenuBuilder: widget.contextMenu,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final split =
+                    HymnLyricsCard.twoColumns(
+                      layout,
+                      constraints.maxWidth + HymnLyricsCard._cardPadding,
+                      scaled,
+                    )
+                    ? splitStanzas(stanzas)
+                    : stanzas.length;
+                final body = split >= stanzas.length
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: column(stanzas),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: column(stanzas.take(split)),
+                            ),
+                          ),
+                          const SizedBox(width: HymnLyricsCard._columnGap),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: column(stanzas.skip(split)),
+                            ),
+                          ),
+                        ],
+                      );
+                if (fixedHeader) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ...header,
+                      Flexible(child: _scroller(body)),
+                    ],
+                  );
+                }
+                final all = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [...header, body],
+                );
+                return bounded ? _scroller(all) : all;
+              },
+            ),
+          ),
+        );
+        return card;
+      },
     );
   }
 }

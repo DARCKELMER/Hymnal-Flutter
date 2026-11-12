@@ -140,6 +140,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Letra larga: el título queda fijo y las estrofas se deslizan', (
+    tester,
+  ) async {
+    final content = [
+      for (var i = 1; i <= 8; i++) '$i.\nverso uno\nverso dos\nverso tres',
+    ].join('\n\n');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: GlassScope(
+          tintAmount: 0,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 360,
+              height: 500,
+              child: HymnLyricsCard(
+                label: 'Himno 8',
+                title: 'Suenen',
+                content: content,
+                layout: HymnLayout.phone,
+                userFontSize: GlassTypography.defaultUserFontSize,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final titleTop = tester.getTopLeft(find.text('Suenen')).dy;
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    // El título no se movió; las estrofas sí.
+    expect(tester.getTopLeft(find.text('Suenen')).dy, titleTop);
+    expect(find.byType(ShaderMask), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Tarjeta de letra del lienzo y acciones', (tester) async {
     tester.view.physicalSize = const Size(390, 844) * 3;
     tester.view.devicePixelRatio = 3;
