@@ -90,8 +90,8 @@ class DeveloperInfo {
     ),
   ];
 
-  // Contacto (GitHub: pendiente; vacío se oculta).
-  static const String githubUrl = '';
+  // Contacto (un enlace vacío oculta su botón).
+  static const String githubUrl = 'https://github.com/DARCKELMER';
   static const String linkedinUrl =
       'https://www.linkedin.com/in/elmer-calla-huayhua-a49864407';
   static const String email = 'callaelmer56@gmail.com';
