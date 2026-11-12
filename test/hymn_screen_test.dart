@@ -99,6 +99,47 @@ void main() {
     GetIt.I.registerSingleton<AudioService>(_SilentAudio());
   });
 
+  testWidgets('Verso que no cabe: la continuación va sangrada', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const GlassScope(
+          tintAmount: 0,
+          child: Center(
+            child: SizedBox(
+              width: 320,
+              child: HymnLyricsCard(
+                label: 'Himno 8',
+                title: 'Suenen',
+                content:
+                    '1.\n¡Suenen dulces himnos gratos al Señor\ncorto\n\n'
+                    'Coro\n¡Gloria!, ¡gloria sea a nuestro Dios!',
+                layout: HymnLayout.phone,
+                userFontSize: GlassTypography.defaultUserFontSize,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // El verso largo se parte en dos textos; el segundo, sangrado.
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data)
+        .whereType<String>()
+        .toList();
+    expect(texts, isNot(contains('¡Suenen dulces himnos gratos al Señor')));
+    final rest = texts.firstWhere((t) => t.endsWith('Señor'));
+    final first = texts.firstWhere((t) => t.startsWith('¡Suenen'));
+    expect(
+      tester.getTopLeft(find.text(rest)).dx,
+      greaterThan(tester.getTopLeft(find.text(first)).dx),
+    );
+    // Un verso que cabe queda entero.
+    expect(find.text('corto'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Tarjeta de letra del lienzo y acciones', (tester) async {
     tester.view.physicalSize = const Size(390, 844) * 3;
     tester.view.devicePixelRatio = 3;

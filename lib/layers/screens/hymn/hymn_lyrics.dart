@@ -232,7 +232,7 @@ class _StanzaView extends StatelessWidget {
     final number = stanza.number;
     final header = stanza.header;
     final fontSize = style.fontSize ?? 19;
-    final text = Text(stanza.lines.join('\n'), style: style);
+    final text = _Verses(lines: stanza.lines, style: style);
     // Sin número: tal cual. El coro, con su encabezado, en cursiva y
     // sangrado.
     if (number == null) {
@@ -250,8 +250,8 @@ class _StanzaView extends StatelessWidget {
                 color: tokens.accent,
               ),
             ),
-            Text(
-              stanza.lines.join('\n'),
+            _Verses(
+              lines: stanza.lines,
               style: style.copyWith(fontStyle: FontStyle.italic),
             ),
           ],
@@ -299,5 +299,65 @@ class _StanzaView extends StatelessWidget {
         Expanded(child: text),
       ],
     );
+  }
+}
+
+/// Versos de una estrofa, uno por renglón. Si un verso no cabe en el
+/// ancho, su continuación va con sangría (como en un himnario impreso)
+/// para que no parezca otro verso.
+class _Verses extends StatelessWidget {
+  const _Verses({required this.lines, required this.style});
+
+  final List<String> lines;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final indent = scaler.scale(style.fontSize ?? 19) * 1.4;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final line in lines)
+              ..._verse(line, width, indent, scaler, direction),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Un verso: entero si cabe; si no, su primer renglón y el resto
+  /// sangrado.
+  List<Widget> _verse(
+    String line,
+    double width,
+    double indent,
+    TextScaler scaler,
+    TextDirection direction,
+  ) {
+    if (!width.isFinite || width <= indent) return [Text(line, style: style)];
+    final painter = TextPainter(
+      text: TextSpan(text: line, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    final end = painter.computeLineMetrics().length > 1
+        ? painter.getLineBoundary(const TextPosition(offset: 0)).end
+        : line.length;
+    painter.dispose();
+    final first = line.substring(0, end).trimRight();
+    final rest = line.substring(end).trimLeft();
+    if (rest.isEmpty || first.isEmpty) return [Text(line, style: style)];
+    return [
+      Text(first, style: style),
+      Padding(
+        padding: EdgeInsetsDirectional.only(start: indent),
+        child: Text(rest, style: style),
+      ),
+    ];
   }
 }
