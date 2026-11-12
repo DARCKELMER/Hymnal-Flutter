@@ -31,6 +31,10 @@ enum WindowClass {
   /// Ancho de la lista en la vista expandida.
   static const double listWidth = 380;
 
-  /// Ancho máximo del himno (y del mini reproductor) en la vista expandida.
+  /// Ancho máximo del mini reproductor en la vista expandida.
   static const double detailMaxWidth = 640;
+
+  /// Ancho máximo del panel del himno en la vista expandida: en
+  /// horizontal la letra se reparte en dos columnas.
+  static const double detailHymnMaxWidth = 1240;
 }

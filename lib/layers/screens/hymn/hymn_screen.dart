@@ -259,17 +259,54 @@ class _HymnScreenState extends _HymnController {
     List<Hymn> hymns,
     int index,
   ) {
+    // En celular se ve el borde de las tarjetas vecinas como pista.
+    final side = layout == HymnLayout.phone ? 6.0 : GlassMetrics.gapL;
+    // En horizontal, si la letra cabe en dos columnas, la tarjeta se
+    // ensancha y aprovecha los laterales.
+    final fontSize = MediaQuery.textScalerOf(context).scale(
+      GlassTypography.lyrics(
+        layout,
+        const Color(0x00000000),
+        userFontSize: _settingsService.fontSize,
+      ).fontSize!,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth - 2 * side;
+        final wide = HymnLyricsCard.twoColumns(
+          layout,
+          available.clamp(0, HymnLyricsCard.twoColumnMaxWidth).toDouble(),
+          fontSize,
+        );
+        return _pageBody(
+          context,
+          layout,
+          hymns,
+          index,
+          side: side,
+          maxWidth: wide ? HymnLyricsCard.twoColumnMaxWidth : 720,
+        );
+      },
+    );
+  }
+
+  Widget _pageBody(
+    BuildContext context,
+    HymnLayout layout,
+    List<Hymn> hymns,
+    int index, {
+    required double side,
+    required double maxWidth,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final hymn = hymns[index];
     final section = _sectionOf(hymn.number);
     final next = index + 1 < hymns.length ? hymns[index + 1] : null;
-    // En celular se ve el borde de las tarjetas vecinas como pista.
-    final side = layout == HymnLayout.phone ? 6.0 : GlassMetrics.gapL;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(side, 4, side, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -301,7 +301,7 @@ class _MainTabsScreenState extends _MainTabsController {
     );
   }
 
-  /// El himno elegido, a la derecha (máx. 640 dp), sin navegar.
+  /// El himno elegido, a la derecha, sin navegar.
   Widget _detailPane(AppLocalizations l10n) {
     final tokens = GlassTokens.of(context);
     return ValueListenableBuilder<_SelectedHymn?>(
@@ -330,7 +330,7 @@ class _MainTabsScreenState extends _MainTabsController {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: WindowClass.detailMaxWidth,
+              maxWidth: WindowClass.detailHymnMaxWidth,
             ),
             child: PaneScope(
               child: HymnScreen(

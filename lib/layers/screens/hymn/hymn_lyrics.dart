@@ -60,9 +60,31 @@ String? authorsLine(String? author) {
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
+/// Reparte [stanzas] en dos columnas en orden (la primera baja y sigue
+/// en la segunda, como en un himnario impreso), lo más parejas posible en
+/// número de líneas. Devuelve el índice donde empieza la segunda columna.
+int splitStanzas(List<Stanza> stanzas) {
+  int weight(Stanza s) => s.lines.length + (s.header != null ? 1 : 0) + 1;
+  final total = stanzas.fold<int>(0, (sum, s) => sum + weight(s));
+  var best = stanzas.length;
+  var bestDiff = total;
+  var left = 0;
+  for (var i = 0; i < stanzas.length; i++) {
+    left += weight(stanzas[i]);
+    final diff = (total - 2 * left).abs();
+    // Ante un empate, la primera columna queda más larga.
+    if (diff < bestDiff || (diff == bestDiff && 2 * left >= total)) {
+      bestDiff = diff;
+      best = i + 1;
+    }
+  }
+  return best;
+}
+
 /// Tarjeta de letra del himno (lienzo, pantalla 3): etiqueta "HIMNO 1 ·
 /// ADORACIÓN Y ALABANZA" en el color de acento, título en Literata,
-/// autores y estrofas con una insignia tintada de 28 dp con su número.
+/// autores y estrofas con su número en un círculo fino. En horizontal,
+/// si hay espacio, las estrofas van en dos columnas.
 /// El texto se puede seleccionar (copiar / compartir con [contextMenu]).
 class HymnLyricsCard extends StatelessWidget {
   const HymnLyricsCard({
@@ -88,6 +110,24 @@ class HymnLyricsCard extends StatelessWidget {
   final ValueChanged<String?>? onSelectionChanged;
   final SelectableRegionContextMenuBuilder? contextMenu;
 
+  /// Relleno horizontal de [LyricsCard] (izquierda + derecha).
+  static const double _cardPadding = 44;
+
+  /// Separación entre las dos columnas.
+  static const double _columnGap = 40;
+
+  /// Ancho máximo de la tarjeta con dos columnas.
+  static const double twoColumnMaxWidth = 1200;
+
+  /// Si una tarjeta de [width] dp muestra la letra en dos columnas: solo
+  /// en horizontal y si cada columna tiene unos 17 em de [fontSize] (ya
+  /// escalado): una línea típica del himnario cabe sin partirse.
+  static bool twoColumns(HymnLayout layout, double width, double fontSize) {
+    if (layout != HymnLayout.tabletLandscape) return false;
+    final column = (width - _cardPadding - _columnGap) / 2;
+    return column >= fontSize * 17;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
@@ -96,9 +136,17 @@ class HymnLyricsCard extends StatelessWidget {
       tokens.textPrimary,
       userFontSize: userFontSize,
     );
+    final fontSize = lyrics.fontSize ?? 19;
+    final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
     final authors = authorsLine(author);
     final stanzas = parseStanzas(content);
-    final badge = (lyrics.fontSize ?? 19) * 1.45;
+
+    List<Widget> column(Iterable<Stanza> items) => [
+      for (final stanza in items) ...[
+        _StanzaView(stanza: stanza, style: lyrics),
+        SizedBox(height: fontSize * 1.1),
+      ],
+    ];
 
     return LyricsCard(
       tablet: layout != HymnLayout.phone,
@@ -106,41 +154,66 @@ class HymnLyricsCard extends StatelessWidget {
         onSelectionChanged: (content) =>
             onSelectionChanged?.call(content?.plainText),
         contextMenuBuilder: contextMenu,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                fontFamily: GlassTypography.ui,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: .6,
-                color: tokens.accent,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              title,
-              style: GlassTypography.hymnTitle(layout, tokens.textPrimary),
-            ),
-            if (authors != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                authors,
-                style: TextStyle(
-                  fontFamily: GlassTypography.ui,
-                  fontSize: 12,
-                  color: tokens.textSecondary,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final split =
+                twoColumns(layout, constraints.maxWidth + _cardPadding, scaled)
+                ? splitStanzas(stanzas)
+                : stanzas.length;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: GlassTypography.ui,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: .6,
+                    color: tokens.accent,
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            for (final stanza in stanzas) ...[
-              _StanzaView(stanza: stanza, style: lyrics, badgeSize: badge),
-              SizedBox(height: (lyrics.fontSize ?? 19) * 1.1),
-            ],
-          ],
+                const SizedBox(height: 6),
+                Text(
+                  title,
+                  style: GlassTypography.hymnTitle(layout, tokens.textPrimary),
+                ),
+                if (authors != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    authors,
+                    style: TextStyle(
+                      fontFamily: GlassTypography.ui,
+                      fontSize: 12,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                if (split >= stanzas.length)
+                  ...column(stanzas)
+                else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: column(stanzas.take(split)),
+                        ),
+                      ),
+                      const SizedBox(width: _columnGap),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: column(stanzas.skip(split)),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -148,28 +221,24 @@ class HymnLyricsCard extends StatelessWidget {
 }
 
 class _StanzaView extends StatelessWidget {
-  const _StanzaView({
-    required this.stanza,
-    required this.style,
-    required this.badgeSize,
-  });
+  const _StanzaView({required this.stanza, required this.style});
 
   final Stanza stanza;
   final TextStyle style;
-  final double badgeSize;
 
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
     final number = stanza.number;
     final header = stanza.header;
+    final fontSize = style.fontSize ?? 19;
     final text = Text(stanza.lines.join('\n'), style: style);
     // Sin número: tal cual. El coro, con su encabezado, en cursiva y
     // sangrado.
     if (number == null) {
       if (header == null) return text;
       return Padding(
-        padding: EdgeInsets.only(left: badgeSize * .6),
+        padding: EdgeInsets.only(left: fontSize * .87),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -189,27 +258,40 @@ class _StanzaView extends StatelessWidget {
         ),
       );
     }
+    // Número sutil: círculo pequeño de contorno fino en el color de
+    // acento, centrado en la altura de la primera línea.
+    final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
+    final badge = scaled * 1.05;
+    final lineHeight = scaled * (style.height ?? 1.6);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Insignia tintada con el número (no se selecciona como texto).
+        // El número no se selecciona como texto.
         SelectionContainer.disabled(
           child: Container(
-            width: badgeSize,
-            height: badgeSize,
-            margin: EdgeInsets.only(right: badgeSize * .45),
+            width: badge,
+            height: badge,
+            margin: EdgeInsets.only(
+              top: (lineHeight - badge) / 2,
+              right: scaled * .7,
+            ),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: tokens.buttonTint,
+              border: Border.all(
+                color: tokens.accent.withValues(alpha: .55),
+                width: 1.2,
+              ),
             ),
             child: Text(
               '$number',
+              textScaler: TextScaler.noScaling,
               style: TextStyle(
                 fontFamily: GlassTypography.ui,
-                fontSize: badgeSize * .5,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+                fontSize: badge * .52,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                color: tokens.accent,
               ),
             ),
           ),

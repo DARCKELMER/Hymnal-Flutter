@@ -10,6 +10,7 @@ import 'package:hymnal_app/services/audio_handler.dart';
 import 'package:hymnal_app/services/audio_service.dart';
 import 'package:hymnal_app/services/locator_service.dart';
 import 'package:hymnal_app/services/settings_service.dart';
+import 'package:hymnal_app/styles/glass/glass_typography.dart';
 import 'package:hymnal_app/styles/theme.dart';
 import 'package:hymnal_app/widgets/glass/glass_scope.dart';
 import 'package:hymnal_app/widgets/glass/lyrics_card.dart';
@@ -50,6 +51,34 @@ void main() {
       );
       expect(authorsLine(null), isNull);
       expect(authorsLine('  '), isNull);
+    });
+
+    test('dos columnas parejas, en orden', () {
+      Stanza s(int n, int lines) =>
+          Stanza(number: n, lines: List.filled(lines, 'x'));
+      // 4 estrofas de 4 líneas: 2 y 2.
+      expect(splitStanzas([s(1, 4), s(2, 4), s(3, 4), s(4, 4)]), 2);
+      // 3 estrofas iguales: la primera columna queda más larga.
+      expect(splitStanzas([s(1, 4), s(2, 4), s(3, 4)]), 2);
+      // Una sola estrofa: no hay segunda columna.
+      expect(splitStanzas([s(1, 4)]), 1);
+    });
+
+    test('dos columnas solo en horizontal y con espacio', () {
+      expect(
+        HymnLyricsCard.twoColumns(HymnLayout.tabletLandscape, 1200, 18),
+        isTrue,
+      );
+      // Letra muy grande: una columna.
+      expect(
+        HymnLyricsCard.twoColumns(HymnLayout.tabletLandscape, 1200, 40),
+        isFalse,
+      );
+      expect(
+        HymnLyricsCard.twoColumns(HymnLayout.tabletPortrait, 1200, 18),
+        isFalse,
+      );
+      expect(HymnLyricsCard.twoColumns(HymnLayout.phone, 1200, 18), isFalse);
     });
   });
 
