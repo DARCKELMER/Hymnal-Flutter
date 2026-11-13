@@ -18,8 +18,10 @@ import 'package:hymnal_app/layers/screens/sheets/sheets_screen.dart';
 import 'package:hymnal_app/styles/glass/glass_tokens.dart';
 import 'package:hymnal_app/styles/glass/glass_typography.dart';
 import 'package:hymnal_app/widgets/app_scaffold.dart';
+import 'package:hymnal_app/widgets/book_pager.dart';
 import 'package:hymnal_app/widgets/glass/glass_card.dart';
 import 'package:hymnal_app/widgets/glass/glass_controls.dart';
+import 'package:hymnal_app/widgets/glass/glass_haptics.dart';
 import 'package:hymnal_app/widgets/glass/glass_icon_button.dart';
 import 'package:hymnal_app/widgets/glass/glass_pill.dart';
 import 'package:hymnal_app/widgets/glass/glass_screen_header.dart';
@@ -125,7 +127,7 @@ class _HymnScreenState extends _HymnController {
     BuildContext context,
     Hymn hymn,
     List<Hymn> hymns,
-    PageController controller,
+    BookPagerController controller,
     HymnLayout layout,
   ) {
     final hasAudio =
@@ -141,7 +143,7 @@ class _HymnScreenState extends _HymnController {
             Expanded(
               child: ListenableBuilder(
                 listenable: _settingsService,
-                builder: (context, _) => PageView.builder(
+                builder: (context, _) => BookPager(
                   controller: controller,
                   onPageChanged: _onPageChanged,
                   itemCount: hymns.length,

@@ -10,7 +10,7 @@ abstract class _HymnController extends State<HymnScreen> {
   Hymnal? _hymnal;
   Hymn? _hymn;
   MusicSettings? _musicSettings;
-  PageController? _pageController;
+  BookPagerController? _pageController;
   List<Hymn>? _allHymns;
   bool _isFavorite = false;
 
@@ -104,7 +104,7 @@ abstract class _HymnController extends State<HymnScreen> {
     final initialPage = _allHymns!.indexWhere(
       (h) => h.number == widget.hymnNumber,
     );
-    _pageController = PageController(initialPage: initialPage);
+    _pageController = BookPagerController(initialIndex: initialPage);
 
     // Only add to history if not skipped
     if (!widget.skipHistory) {
@@ -127,6 +127,7 @@ abstract class _HymnController extends State<HymnScreen> {
 
   Future<void> _onPageChanged(int index) async {
     final hymn = _allHymns![index];
+    GlassHaptics.tick(context);
     _notifyHymnShown();
     setState(() {
       _hymn = hymn;
@@ -261,19 +262,8 @@ ${_hymn!.content}''';
     }
   }
 
-  /// Himno anterior (-1) o siguiente (+1).
-  void _goTo(int delta) {
-    final controller = _pageController;
-    final hymns = _allHymns;
-    if (controller == null || hymns == null || !controller.hasClients) return;
-    final page = (controller.page ?? 0).round() + delta;
-    if (page < 0 || page >= hymns.length) return;
-    controller.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-    );
-  }
+  /// Himno anterior (-1) o siguiente (+1), pasando la hoja.
+  void _goTo(int delta) => _pageController?.turn(delta);
 
   /// "Aa": tamaño de la letra (escala solo la letra del himno).
   void _showFontSize() {
