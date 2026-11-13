@@ -6,13 +6,20 @@ void main() {
   late BookPagerController controller;
   late List<int> changes;
 
-  Future<void> pump(WidgetTester tester, {int initial = 1}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    int initial = 1,
+    BookTurnStyle style = BookTurnStyle.curl,
+    VoidCallback? onTurn,
+  }) async {
     controller = BookPagerController(initialIndex: initial);
     changes = [];
     await tester.pumpWidget(
       MaterialApp(
         home: BookPager(
           controller: controller,
+          style: style,
+          onTurn: onTurn,
           itemCount: 3,
           onPageChanged: changes.add,
           itemBuilder: (context, i) => ColoredBox(
@@ -94,5 +101,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.index, 2);
     expect(changes, isEmpty);
+  });
+
+  testWidgets('tocar el borde derecho o izquierdo pasa la hoja', (
+    tester,
+  ) async {
+    var turns = 0;
+    await pump(tester, onTurn: () => turns++);
+    await tester.tapAt(const Offset(780, 300));
+    await tester.pumpAndSettle();
+    expect(controller.index, 2);
+    await tester.tapAt(const Offset(20, 300));
+    await tester.pumpAndSettle();
+    expect(controller.index, 1);
+    // Un toque en el centro no pasa.
+    await tester.tapAt(const Offset(400, 300));
+    await tester.pumpAndSettle();
+    expect(controller.index, 1);
+    expect(turns, 2);
+  });
+
+  for (final style in BookTurnStyle.values) {
+    testWidgets('estilo ${style.name}: pasa y vuelve sin errores', (
+      tester,
+    ) async {
+      await pump(tester, style: style);
+      await tester.timedDrag(
+        find.byType(BookPager),
+        const Offset(-300, 0),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.index, 2);
+      await tester.timedDrag(
+        find.byType(BookPager),
+        const Offset(300, 0),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.index, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('ajuste guardado → estilo', () {
+    expect(BookTurnStyle.parse('turn'), BookTurnStyle.turn);
+    expect(BookTurnStyle.parse('slide'), BookTurnStyle.slide);
+    expect(BookTurnStyle.parse('curl'), BookTurnStyle.curl);
+    expect(BookTurnStyle.parse('???'), BookTurnStyle.curl);
+  });
+
+  group('Doblez', () {
+    const size = Size(400, 600);
+
+    test('quieta: la línea está en el borde derecho', () {
+      final g = curlGeometry(size: size, turned: 0, grabY: .5, fingerY: .5);
+      expect(g.point.dx, 400);
+      expect(g.direction, const Offset(1, 0));
+    });
+
+    test('por el medio se dobla recta', () {
+      final g = curlGeometry(size: size, turned: .4, grabY: .5, fingerY: .5);
+      expect(g.direction.dy, 0);
+      expect(g.point.dx, lessThan(400));
+    });
+
+    test('por abajo se levanta la esquina inferior', () {
+      final g = curlGeometry(size: size, turned: .3, grabY: .9, fingerY: .7);
+      // La normal apunta hacia la esquina de abajo a la derecha.
+      expect(g.direction.dx, greaterThan(0));
+      expect(g.direction.dy, greaterThan(0));
+    });
+
+    test('al final la hoja salió entera', () {
+      final g = curlGeometry(size: size, turned: 1, grabY: .5, fingerY: .5);
+      // Todo punto de la hoja queda más allá del cilindro.
+      expect(g.point.dx + g.radius, lessThan(0));
+    });
   });
 }

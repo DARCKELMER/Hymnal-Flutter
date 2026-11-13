@@ -13,6 +13,7 @@ import 'package:hymnal_app/services/favorites_service.dart';
 import 'package:hymnal_app/services/history_service.dart';
 import 'package:hymnal_app/services/audio_service.dart';
 import 'package:hymnal_app/services/background_service.dart';
+import 'package:hymnal_app/services/page_sound.dart';
 import 'package:hymnal_app/services/screen_awake.dart';
 import 'package:hymnal_app/layers/screens/sheets/sheets_screen.dart';
 import 'package:hymnal_app/styles/glass/glass_tokens.dart';
@@ -145,6 +146,8 @@ class _HymnScreenState extends _HymnController {
                 listenable: _settingsService,
                 builder: (context, _) => BookPager(
                   controller: controller,
+                  style: BookTurnStyle.parse(_settingsService.pageTurn),
+                  onTurn: PageSound.play,
                   onPageChanged: _onPageChanged,
                   itemCount: hymns.length,
                   itemBuilder: (context, index) =>

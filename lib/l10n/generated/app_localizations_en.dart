@@ -585,4 +585,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerLinux => 'Linux servers';
+
+  @override
+  String get pageTurn => 'Page turn';
+
+  @override
+  String get pageTurnCurl => 'Curl';
+
+  @override
+  String get pageTurnTurn => 'Turn';
+
+  @override
+  String get pageTurnSlide => 'Slide';
+
+  @override
+  String get pageSound => 'Page turn sound';
+
+  @override
+  String get pageSoundSubtitle => 'A soft paper sound when changing hymns';
 }

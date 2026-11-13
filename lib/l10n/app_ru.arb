@@ -237,5 +237,11 @@
   "developerContact": "Контакты",
   "developerEmail": "Почта",
   "developerCloudDevOps": "Cloud DevOps",
-  "developerLinux": "Серверы Linux"
+  "developerLinux": "Серверы Linux",
+  "pageTurn": "Перелистывание",
+  "pageTurnCurl": "Загиб",
+  "pageTurnTurn": "Поворот",
+  "pageTurnSlide": "Сдвиг",
+  "pageSound": "Звук перелистывания",
+  "pageSoundSubtitle": "Тихий шорох бумаги при смене гимна"
 }

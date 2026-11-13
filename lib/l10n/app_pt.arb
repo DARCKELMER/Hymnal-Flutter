@@ -237,5 +237,11 @@
   "developerContact": "Contato",
   "developerEmail": "E-mail",
   "developerCloudDevOps": "Cloud DevOps",
-  "developerLinux": "Servidores Linux"
+  "developerLinux": "Servidores Linux",
+  "pageTurn": "Virar página",
+  "pageTurnCurl": "Dobrar",
+  "pageTurnTurn": "Girar",
+  "pageTurnSlide": "Deslizar",
+  "pageSound": "Som ao virar a página",
+  "pageSoundSubtitle": "Um som suave de papel ao mudar de hino"
 }
