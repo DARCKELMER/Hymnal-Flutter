@@ -129,8 +129,8 @@ class HymnLyricsCard extends StatefulWidget {
   static const double _fixedHeaderMinHeight = 420;
 
   /// Alto del fundido de la letra abajo y arriba (bajo el título).
-  static const double _bottomFade = 56;
-  static const double _topFade = 28;
+  static const double _bottomFade = 64;
+  static const double _topFade = 40;
 
   /// Si una tarjeta de [width] dp muestra la letra en dos columnas: solo
   /// en horizontal y si cada columna tiene unos 17 em de [fontSize] (ya
@@ -161,21 +161,32 @@ class _HymnLyricsCardState extends State<HymnLyricsCard> {
     return false;
   }
 
-  /// Degradado para [ShaderMask] (dstIn): opaco salvo [fade] dp en un
-  /// borde. Con [fade] 0 no oculta nada (el árbol no cambia: así no se
-  /// pierde la posición del desplazamiento).
+  /// Degradado para [ShaderMask] (dstIn): opaco salvo [top] / [bottom]
+  /// dp en cada borde. El último cuarto del fundido es del todo
+  /// transparente: así el renglón que queda cortado en el borde no deja
+  /// una línea visible. Con 0 no oculta nada (el árbol no cambia: así no
+  /// se pierde la posición del desplazamiento).
   static Shader _fadeShader(Rect rect, {double top = 0, double bottom = 0}) {
     final h = rect.height <= 0 ? 1.0 : rect.height;
+    double at(double dp) => (dp / h).clamp(0.0, .5);
+    const clear = Color(0x00000000);
+    const half = Color(0x73000000); // 45 %
+    const solid = Color(0xFF000000);
     return LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Color(top > 0 ? 0x00000000 : 0xFF000000),
-        const Color(0xFF000000),
-        const Color(0xFF000000),
-        Color(bottom > 0 ? 0x00000000 : 0xFF000000),
+        if (top > 0) ...[clear, clear, half],
+        solid,
+        solid,
+        if (bottom > 0) ...[half, clear, clear],
       ],
-      stops: [0, (top / h).clamp(0.0, .5), 1 - (bottom / h).clamp(0.0, .5), 1],
+      stops: [
+        if (top > 0) ...[0, at(top * .25), at(top * .6)],
+        at(top),
+        1 - at(bottom),
+        if (bottom > 0) ...[1 - at(bottom * .6), 1 - at(bottom * .25), 1],
+      ],
     ).createShader(rect);
   }
 
@@ -196,7 +207,13 @@ class _HymnLyricsCardState extends State<HymnLyricsCard> {
             ),
             child: child,
           ),
-          child: SingleChildScrollView(child: child),
+          // El recorte del desplazamiento queda 2 dp dentro de la máscara:
+          // en el borde exacto, el renglón cortado dejaba una línea de
+          // píxeles sin enmascarar.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: SingleChildScrollView(child: child),
+          ),
         ),
       ),
     );
