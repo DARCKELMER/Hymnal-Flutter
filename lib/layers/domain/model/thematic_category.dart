@@ -30,10 +30,7 @@ class ThematicCategory extends Equatable {
   final String thematic;
   final List<Ambit> ambits;
 
-  const ThematicCategory({
-    required this.thematic,
-    required this.ambits,
-  });
+  const ThematicCategory({required this.thematic, required this.ambits});
 
   factory ThematicCategory.fromJson(Map<String, dynamic> json) {
     return ThematicCategory(

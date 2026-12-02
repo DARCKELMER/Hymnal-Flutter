@@ -23,7 +23,10 @@ class StringUtils {
     // \p{N} matches any number
     // \s matches whitespace
     // We keep letters, numbers and spaces. Strip everything else.
-    normalized = normalized.replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), '');
+    normalized = normalized.replaceAll(
+      RegExp(r'[^\p{L}\p{N}\s]', unicode: true),
+      '',
+    );
 
     // Collapse multiple spaces and trim
     normalized = normalized.replaceAll(RegExp(r'\s+'), ' ').trim();

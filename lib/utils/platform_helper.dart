@@ -22,5 +22,6 @@ class PlatformHelper {
     }
   }
 
-  static bool get canAutoOpenStore => currentPlatform != AppPlatform.unsupported;
+  static bool get canAutoOpenStore =>
+      currentPlatform != AppPlatform.unsupported;
 }

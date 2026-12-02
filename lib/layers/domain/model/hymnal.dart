@@ -49,13 +49,13 @@ class Hymnal extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        detail,
-        year,
-        twoLetterIsoLanguageName,
-        hymnsFileName,
-        thematicHymnsFileName,
-        hymnsSheetsFileName,
-      ];
+    id,
+    name,
+    detail,
+    year,
+    twoLetterIsoLanguageName,
+    hymnsFileName,
+    thematicHymnsFileName,
+    hymnsSheetsFileName,
+  ];
 }

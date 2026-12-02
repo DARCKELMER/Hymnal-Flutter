@@ -15,10 +15,12 @@ class RemoteSettingsRepository {
   List<MusicSettings>? _cachedSettings;
   bool _isFetching = false;
 
-  final Dio _dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 10),
-  ));
+  final Dio _dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+    ),
+  );
 
   /// Fetches settings from the remote URL.
   ///
@@ -40,12 +42,15 @@ class RemoteSettingsRepository {
         AppLinks.settingsUrl,
         options: Options(responseType: ResponseType.plain),
       );
-      debugPrint('[RemoteSettingsRepository] Response status: ${response.statusCode}');
+      debugPrint(
+        '[RemoteSettingsRepository] Response status: ${response.statusCode}',
+      );
       final String rawBody = response.data ?? '';
       if (rawBody.isEmpty) throw Exception('Empty response body');
       final List<dynamic> jsonList = jsonDecode(rawBody) as List<dynamic>;
-      _cachedSettings =
-          jsonList.map((e) => MusicSettings.fromJson(e as Map<String, dynamic>)).toList();
+      _cachedSettings = jsonList
+          .map((e) => MusicSettings.fromJson(e as Map<String, dynamic>))
+          .toList();
       return _cachedSettings!;
     } catch (e) {
       debugPrint('[RemoteSettingsRepository] Fetch failed: $e');
@@ -65,9 +70,9 @@ class RemoteSettingsRepository {
   MusicSettings? getMusicSettingsForHymnal(String hymnalId) {
     if (_cachedSettings == null) return null;
     final settings = _cachedSettings!.cast<MusicSettings?>().firstWhere(
-          (s) => s?.id == hymnalId,
-          orElse: () => null,
-        );
+      (s) => s?.id == hymnalId,
+      orElse: () => null,
+    );
     return settings;
   }
 }

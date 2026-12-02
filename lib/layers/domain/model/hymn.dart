@@ -62,19 +62,15 @@ class Hymn extends Equatable implements ISuspensionBean {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'number': number,
-      'title': title,
-      'content': content,
-    };
+    return {'number': number, 'title': title, 'content': content};
   }
 
   @override
   List<Object?> get props => [
-        number,
-        title,
-        content,
-        normalizedTitle,
-        normalizedContent,
-      ];
+    number,
+    title,
+    content,
+    normalizedTitle,
+    normalizedContent,
+  ];
 }

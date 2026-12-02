@@ -18,7 +18,8 @@ class MusicSettings extends Equatable {
       id: (json['id'] ?? json['Id']) as String,
       isoLanguage: json['ISOLanguage'] as String,
       instrumentalMusicUrl:
-          (json['instrumentalMusicUrl'] ?? json['InstrumentalMusicUrl']) as String?,
+          (json['instrumentalMusicUrl'] ?? json['InstrumentalMusicUrl'])
+              as String?,
       sungMusicUrl: (json['sungMusicUrl'] ?? json['SungMusicUrl']) as String?,
     );
   }
@@ -40,5 +41,10 @@ class MusicSettings extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, isoLanguage, instrumentalMusicUrl, sungMusicUrl];
+  List<Object?> get props => [
+    id,
+    isoLanguage,
+    instrumentalMusicUrl,
+    sungMusicUrl,
+  ];
 }
