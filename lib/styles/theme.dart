@@ -4,17 +4,16 @@ import 'package:hymnal_app/styles/glass/glass_tokens.dart';
 import 'package:hymnal_app/styles/glass/glass_typography.dart';
 
 class AppTheme {
-  /// Transición entre pantallas sin fondo de color ni captura estática:
-  /// la predeterminada de Android pintaba un fondo blanco (`surface`)
-  /// mientras entraba la pantalla y animaba una foto en la que el cristal
-  /// no se dibuja; ambas cosas se veían como un destello blanco.
+  /// Transición entre pantallas: la nueva entra deslizándose por la derecha
+  /// mientras la anterior sale por la izquierda (ver [GlassSlideTransitions]).
   static const PageTransitionsTheme _pageTransitions = PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: ZoomPageTransitionsBuilder(
-        allowSnapshotting: false,
-        allowEnterRouteSnapshotting: false,
-        backgroundColor: Colors.transparent,
-      ),
+      TargetPlatform.android: GlassSlideTransitions(),
+      TargetPlatform.iOS: GlassSlideTransitions(),
+      TargetPlatform.macOS: GlassSlideTransitions(),
+      TargetPlatform.windows: GlassSlideTransitions(),
+      TargetPlatform.linux: GlassSlideTransitions(),
+      TargetPlatform.fuchsia: GlassSlideTransitions(),
     },
   );
 
@@ -111,6 +110,52 @@ class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: accentColor,
         foregroundColor: Colors.white,
+      ),
+    );
+  }
+}
+
+/// Transición para pantallas de cristal **sin desvanecer ni superponer**:
+/// - las pantallas son transparentes (el paisaje es de la principal), así
+///   que si se superponen se ven las dos a la vez, como un parpadeo;
+/// - el cristal no se dibuja bien dentro de una capa de opacidad ni en una
+///   foto de la pantalla.
+///
+/// La nueva entra por la derecha y la anterior sale por la izquierda, al
+/// mismo ritmo; cada una se recorta a su espacio (p. ej. la columna de
+/// Ajustes en tableta).
+class GlassSlideTransitions extends PageTransitionsBuilder {
+  const GlassSlideTransitions();
+
+  static final Animatable<Offset> _enter = Tween<Offset>(
+    begin: const Offset(1, 0),
+    end: Offset.zero,
+  );
+  static final Animatable<Offset> _leave = Tween<Offset>(
+    begin: Offset.zero,
+    end: const Offset(-1, 0),
+  );
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    Animation<double> curve(Animation<double> a) => CurvedAnimation(
+      parent: a,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return ClipRect(
+      child: SlideTransition(
+        position: _leave.animate(curve(secondaryAnimation)),
+        child: SlideTransition(
+          position: _enter.animate(curve(animation)),
+          child: child,
+        ),
       ),
     );
   }
