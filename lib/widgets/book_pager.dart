@@ -60,12 +60,22 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
     vsync: this,
   );
 
-  /// Entrada suave del himno nuevo con las flechas (0 → 1).
+  /// Entrada suave del himno nuevo (0 → 1): con las flechas, o para
+  /// terminar de aparecer con calma después de soltar el dedo.
   late final AnimationController _arrive = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 320),
+    duration: const Duration(milliseconds: 560),
     value: 1,
   );
+
+  /// Desde cuánto se veía el himno nuevo al empezar a entrar (0–1) y si
+  /// además sube un poco (solo con las flechas).
+  double _arriveFrom = 0;
+  bool _arriveLift = true;
+
+  /// Al soltar para pasar al siguiente, cuánto se veía el de abajo: se
+  /// mantiene así mientras sale la tarjeta y luego sigue con calma.
+  double? _held;
 
   Size _size = const Size(1, 1);
   bool _settling = false;
@@ -74,6 +84,9 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
   static const double _commitFraction = .22;
   static const double _commitVelocity = 350; // dp/s
   static const Duration _duration = Duration(milliseconds: 420);
+
+  /// Difuminado de la letra de la tarjeta de abajo al empezar a verse.
+  static const double _maxBlur = 12;
 
   /// Tamaño de la tarjeta que espera debajo.
   static const double _underScale = .92;
@@ -145,12 +158,15 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
     if (delta < 0 && !_canPrev) return;
     final next = _index + delta;
     widget.controller._set(next);
+    _arriveFrom = 0;
+    _arriveLift = true;
     _arrive.forward(from: 0);
     widget.onPageChanged?.call(next);
   }
 
   Future<void> _settle(int target) async {
     _settling = true;
+    if (target == -1) _held = _show(-_progress.value);
     final remaining = (target - _progress.value).abs().clamp(.2, 1.0);
     await _progress.animateTo(
       target.toDouble(),
@@ -161,9 +177,15 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
     if (target != 0) {
       final next = _index - target; // -1 → siguiente
       widget.controller._set(next);
+      if (target == -1) {
+        _arriveFrom = _held ?? 0;
+        _arriveLift = false;
+        _arrive.forward(from: 0);
+      }
       _progress.value = 0;
       widget.onPageChanged?.call(next);
     }
+    _held = null;
     _settling = false;
   }
 
@@ -211,9 +233,18 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
   Widget _stack(double p) {
     if (p == 0) {
       final v = Curves.easeOutCubic.transform(_arrive.value);
+      final s = _arriveFrom + (1 - _arriveFrom) * v;
+      final lift = _arriveLift ? 1 - v : 0.0;
       return Stack(
         children: [
-          _card(_index, scale: .98 + .02 * v, dy: 14 * (1 - v), opacity: v),
+          _card(
+            _index,
+            scale: 1 - .02 * lift,
+            dy: 14 * lift,
+            opacity: s,
+            blur: _maxBlur * (1 - s),
+            glass: s,
+          ),
         ],
       );
     }
@@ -227,17 +258,26 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
     // Cuánto de la tarjeta de abajo ya "llegó" (1 = en su lugar).
     final rise = Curves.easeOut.transform(forward ? t : 1 - t);
     final out = forward ? t : 1 - t; // cuánto salió la de arriba
+    final show = forward && _held != null ? _held! : _show(out);
     return Stack(
       children: [
         _card(
           under,
           scale: _underScale + (1 - _underScale) * rise,
-          opacity: .35 + .65 * rise,
+          opacity: show,
+          blur: _maxBlur * (1 - show),
+          glass: show,
         ),
         _card(top, dx: -out * w * 1.04),
       ],
     );
   }
+
+  /// Cuánto se ve la tarjeta de abajo según cuánto salió la de arriba: sin
+  /// vista previa de golpe, no se ve hasta la mitad del recorrido y luego
+  /// aparece con calma, borrosa, hasta quedar nítida.
+  static double _show(double out) =>
+      Curves.easeOut.transform(((out - .5) / .5).clamp(0.0, 1.0));
 
   /// Una tarjeta. Siempre con la misma forma (y su clave) para no perder su
   /// estado (p. ej. el desplazamiento de la letra) al cambiar de lugar.
@@ -247,11 +287,15 @@ class _BookPagerState extends State<BookPager> with TickerProviderStateMixin {
     double dx = 0,
     double dy = 0,
     double opacity = 1,
+    double blur = 0,
+    double glass = 1,
   }) {
     return KeyedSubtree(
       key: ValueKey(index),
       child: LyricsFade(
         opacity: opacity.clamp(0.0, 1.0),
+        blur: blur,
+        glass: glass,
         child: Transform(
           alignment: Alignment.topCenter,
           transform: Matrix4.translationValues(dx, dy, 0)
