@@ -268,7 +268,7 @@ ${_hymn!.content}''';
   /// "Aa": tamaño de la letra (escala solo la letra del himno).
   void _showFontSize() {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
+    showGlassSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => ListenableBuilder(

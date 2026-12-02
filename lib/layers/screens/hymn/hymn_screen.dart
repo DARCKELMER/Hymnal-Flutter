@@ -19,6 +19,7 @@ import 'package:hymnal_app/styles/glass/glass_tokens.dart';
 import 'package:hymnal_app/styles/glass/glass_typography.dart';
 import 'package:hymnal_app/widgets/app_scaffold.dart';
 import 'package:hymnal_app/widgets/book_pager.dart';
+import 'package:hymnal_app/widgets/glass/glass_sheet.dart';
 import 'package:hymnal_app/widgets/glass/glass_card.dart';
 import 'package:hymnal_app/widgets/glass/glass_controls.dart';
 import 'package:hymnal_app/widgets/glass/glass_haptics.dart';

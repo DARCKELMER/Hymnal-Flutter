@@ -91,12 +91,8 @@ abstract class _SettingsController extends State<SettingsScreen> {
 
   Future<void> _showHymnalSelector() async {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
+    showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -203,12 +199,8 @@ abstract class _SettingsController extends State<SettingsScreen> {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
+    showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -109,12 +109,8 @@ abstract class _HomeController extends State<HomeScreen> {
   }
 
   Future<void> _showHymnalSelector() async {
-    showModalBottomSheet<void>(
+    showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
       builder: (context) {
         final l10n = AppLocalizations.of(context)!;
         return SafeArea(
