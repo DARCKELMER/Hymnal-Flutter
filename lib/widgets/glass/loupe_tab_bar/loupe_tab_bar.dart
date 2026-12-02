@@ -7,8 +7,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:hymnal_app/widgets/glass/glass_haptics.dart';
 import 'package:hymnal_app/widgets/glass/loupe_tab_bar/listenable_transform.dart';
 import 'package:hymnal_app/widgets/glass/loupe_tab_bar/tab_selection.dart';
 import 'package:hymnal_app/widgets/glass/loupe_tab_bar/vibrant_tint.dart';
@@ -351,13 +351,13 @@ class _LoupeTabBarState extends State<LoupeTabBar>
     final tab = _position.value.round().clamp(0, _lastTab);
     if (tab == _hapticTab) return;
     _hapticTab = tab;
-    HapticFeedback.selectionClick();
+    GlassHaptics.tick(context);
   }
 
   void _hapticOnSettle() {
     if (!widget.haptics || !_settleHapticPending) return;
     _settleHapticPending = false;
-    HapticFeedback.lightImpact();
+    GlassHaptics.settle(context);
   }
 
   /// The indicator has come to rest, so the loupe springs back even if the
