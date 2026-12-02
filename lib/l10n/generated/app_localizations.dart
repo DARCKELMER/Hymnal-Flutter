@@ -1157,42 +1157,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linux servers'**
   String get developerLinux;
-
-  /// Settings: page turn animation between hymns
-  ///
-  /// In en, this message translates to:
-  /// **'Page turn'**
-  String get pageTurn;
-
-  /// Page turn style: page curls like a book
-  ///
-  /// In en, this message translates to:
-  /// **'Curl'**
-  String get pageTurnCurl;
-
-  /// Page turn style: page rotates on its spine
-  ///
-  /// In en, this message translates to:
-  /// **'Turn'**
-  String get pageTurnTurn;
-
-  /// Page turn style: simple slide
-  ///
-  /// In en, this message translates to:
-  /// **'Slide'**
-  String get pageTurnSlide;
-
-  /// Settings: play a paper sound when turning
-  ///
-  /// In en, this message translates to:
-  /// **'Page turn sound'**
-  String get pageSound;
-
-  /// Subtitle of the page sound setting
-  ///
-  /// In en, this message translates to:
-  /// **'A soft paper sound when changing hymns'**
-  String get pageSoundSubtitle;
 }
 
 class _AppLocalizationsDelegate

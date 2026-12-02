@@ -588,22 +588,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get developerLinux => 'Серверы Linux';
-
-  @override
-  String get pageTurn => 'Перелистывание';
-
-  @override
-  String get pageTurnCurl => 'Загиб';
-
-  @override
-  String get pageTurnTurn => 'Поворот';
-
-  @override
-  String get pageTurnSlide => 'Сдвиг';
-
-  @override
-  String get pageSound => 'Звук перелистывания';
-
-  @override
-  String get pageSoundSubtitle => 'Тихий шорох бумаги при смене гимна';
 }

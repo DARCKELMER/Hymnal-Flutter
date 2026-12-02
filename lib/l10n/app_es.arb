@@ -237,11 +237,5 @@
   "developerContact": "Contacto",
   "developerEmail": "Correo",
   "developerCloudDevOps": "Cloud DevOps",
-  "developerLinux": "Servidores Linux",
-  "pageTurn": "Pasar hoja",
-  "pageTurnCurl": "Doblar",
-  "pageTurnTurn": "Girar",
-  "pageTurnSlide": "Deslizar",
-  "pageSound": "Sonido al pasar hoja",
-  "pageSoundSubtitle": "Un sonido suave de papel al cambiar de himno"
+  "developerLinux": "Servidores Linux"
 }

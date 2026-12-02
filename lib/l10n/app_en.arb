@@ -802,29 +802,5 @@
   "developerLinux": "Linux servers",
   "@developerLinux": {
     "description": "Developer profile screen."
-  },
-  "pageTurn": "Page turn",
-  "@pageTurn": {
-    "description": "Settings: page turn animation between hymns"
-  },
-  "pageTurnCurl": "Curl",
-  "@pageTurnCurl": {
-    "description": "Page turn style: page curls like a book"
-  },
-  "pageTurnTurn": "Turn",
-  "@pageTurnTurn": {
-    "description": "Page turn style: page rotates on its spine"
-  },
-  "pageTurnSlide": "Slide",
-  "@pageTurnSlide": {
-    "description": "Page turn style: simple slide"
-  },
-  "pageSound": "Page turn sound",
-  "@pageSound": {
-    "description": "Settings: play a paper sound when turning"
-  },
-  "pageSoundSubtitle": "A soft paper sound when changing hymns",
-  "@pageSoundSubtitle": {
-    "description": "Subtitle of the page sound setting"
   }
 }

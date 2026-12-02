@@ -163,34 +163,6 @@ class _SettingsScreenState extends _SettingsController {
                           ScreenAwake.update();
                         },
                       ),
-                      const SizedBox(height: GlassMetrics.gapS),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.pageTurn,
-                          style: GlassTypography.listRow(tokens.textPrimary),
-                        ),
-                      ),
-                      const SizedBox(height: GlassMetrics.gapS),
-                      GlassSegmented<String>(
-                        segments: [
-                          GlassSegment(value: 'curl', label: l10n.pageTurnCurl),
-                          GlassSegment(value: 'turn', label: l10n.pageTurnTurn),
-                          GlassSegment(
-                            value: 'slide',
-                            label: l10n.pageTurnSlide,
-                          ),
-                        ],
-                        selected: _settingsService.pageTurn,
-                        onChanged: _settingsService.setPageTurn,
-                      ),
-                      const SizedBox(height: GlassMetrics.gapS),
-                      _SwitchRow(
-                        title: l10n.pageSound,
-                        subtitle: l10n.pageSoundSubtitle,
-                        value: _settingsService.pageSound,
-                        onChanged: _settingsService.setPageSound,
-                      ),
                     ],
                   ),
 

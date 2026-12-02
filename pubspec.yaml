@@ -61,15 +61,10 @@ flutter:
     - assets/developer/logos/
     - assets/backgrounds/
     - assets/backgrounds/thumbs/
-    - assets/sounds/
     - assets/app_icon.png
     - assets/info_constants.json
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/Literata-OFL.txt
-
-  # Doblez de página (pase de hoja tipo libro).
-  shaders:
-    - shaders/page_curl.frag
 
   # Fuentes del rediseño, empaquetadas para funcionar sin internet
   # (licencia SIL Open Font License; ver assets/fonts/*-OFL.txt).

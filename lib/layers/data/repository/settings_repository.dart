@@ -7,8 +7,6 @@ class SettingsRepository {
   static const String _keepScreenOnKey = 'keepScreenOn';
   static const String _showBackgroundImageKey = 'showBackgroundImage';
   static const String _glassTintKey = 'glassTint';
-  static const String _pageTurnKey = 'pageTurn';
-  static const String _pageSoundKey = 'pageSound';
 
   /// Tinte del cristal por defecto: 0, transparente como agua (el aprobado
   /// en el laboratorio). Cualquier tinte mayor agrega un desenfoque mínimo
@@ -43,29 +41,6 @@ class SettingsRepository {
   Future<void> setThemeMode(String mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeModeKey, mode);
-  }
-
-  /// Pase de hoja entre himnos: 'curl' (doblar), 'turn' (girar) o
-  /// 'slide' (deslizar).
-  Future<String> getPageTurn() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_pageTurnKey) ?? 'curl';
-  }
-
-  Future<void> setPageTurn(String value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_pageTurnKey, value);
-  }
-
-  /// Sonido de papel al pasar la hoja.
-  Future<bool> getPageSound() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_pageSoundKey) ?? true;
-  }
-
-  Future<void> setPageSound(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_pageSoundKey, value);
   }
 
   Future<bool> getKeepScreenOn() async {

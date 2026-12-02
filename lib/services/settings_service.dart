@@ -15,8 +15,6 @@ class SettingsService extends ChangeNotifier {
   bool _keepScreenOn = false;
   bool _showBackgroundImage = false;
   double _glassTint = SettingsRepository.defaultGlassTint;
-  String _pageTurn = 'curl';
-  bool _pageSound = true;
   bool _isLoading = true;
 
   List<Hymnal> get hymnals => _hymnals;
@@ -28,13 +26,6 @@ class SettingsService extends ChangeNotifier {
 
   /// Tinte del cristal (ajuste "Cristal"), de 0 a 1.
   double get glassTint => _glassTint;
-
-  /// Pase de hoja entre himnos: 'curl' (doblar, como Play Books), 'turn'
-  /// (girar sobre el lomo) o 'slide' (deslizar).
-  String get pageTurn => _pageTurn;
-
-  /// Sonido de papel al pasar la hoja.
-  bool get pageSound => _pageSound;
   bool get isLoading => _isLoading;
 
   Future<void> initialize() async {
@@ -74,8 +65,6 @@ class SettingsService extends ChangeNotifier {
     _keepScreenOn = await _settingsRepository.getKeepScreenOn();
     _showBackgroundImage = await _settingsRepository.getShowBackgroundImage();
     _glassTint = await _settingsRepository.getGlassTint();
-    _pageTurn = await _settingsRepository.getPageTurn();
-    _pageSound = await _settingsRepository.getPageSound();
 
     _isLoading = false;
     notifyListeners();
@@ -114,18 +103,6 @@ class SettingsService extends ChangeNotifier {
     _showBackgroundImage = value;
     await _settingsRepository.setShowBackgroundImage(value);
     notifyListeners();
-  }
-
-  Future<void> setPageTurn(String value) async {
-    _pageTurn = value;
-    notifyListeners();
-    await _settingsRepository.setPageTurn(value);
-  }
-
-  Future<void> setPageSound(bool value) async {
-    _pageSound = value;
-    notifyListeners();
-    await _settingsRepository.setPageSound(value);
   }
 
   Future<void> setGlassTint(double value) async {
