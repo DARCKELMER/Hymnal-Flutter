@@ -237,5 +237,11 @@
   "developerContact": "Контакты",
   "developerEmail": "Почта",
   "developerCloudDevOps": "Cloud DevOps",
-  "developerLinux": "Серверы Linux"
+  "developerLinux": "Серверы Linux",
+  "licensesHymnsTitle": "Гимны и музыка",
+  "licensesHymnsBody": "Слова и музыка каждого гимна принадлежат их авторам и издателям. Если гимн защищён авторским правом, уведомление указано под его названием, рядом с авторами.",
+  "licensesFonts": "Шрифты",
+  "licensesPackages": "Пакеты кода",
+  "licensesPackagesBody": "Компоненты с открытым кодом, которые использует приложение. Нажмите, чтобы увидеть лицензию.",
+  "licensesCount": "{count, plural, one{{count} лицензия} few{{count} лицензии} many{{count} лицензий} other{{count} лицензии}}"
 }

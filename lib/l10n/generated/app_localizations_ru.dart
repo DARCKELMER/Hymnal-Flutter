@@ -588,4 +588,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get developerLinux => 'Серверы Linux';
+
+  @override
+  String get licensesHymnsTitle => 'Гимны и музыка';
+
+  @override
+  String get licensesHymnsBody =>
+      'Слова и музыка каждого гимна принадлежат их авторам и издателям. Если гимн защищён авторским правом, уведомление указано под его названием, рядом с авторами.';
+
+  @override
+  String get licensesFonts => 'Шрифты';
+
+  @override
+  String get licensesPackages => 'Пакеты кода';
+
+  @override
+  String get licensesPackagesBody =>
+      'Компоненты с открытым кодом, которые использует приложение. Нажмите, чтобы увидеть лицензию.';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лицензии',
+      many: '$count лицензий',
+      few: '$count лицензии',
+      one: '$count лицензия',
+    );
+    return '$_temp0';
+  }
 }

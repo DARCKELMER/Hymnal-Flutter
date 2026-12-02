@@ -1157,6 +1157,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linux servers'**
   String get developerLinux;
+
+  /// Licenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hymns and music'**
+  String get licensesHymnsTitle;
+
+  /// Licenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics and music of each hymn belong to their authors and publishers. When a hymn is under copyright, the notice appears below its title, next to the authors.'**
+  String get licensesHymnsBody;
+
+  /// Licenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get licensesFonts;
+
+  /// Licenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Code packages'**
+  String get licensesPackages;
+
+  /// Licenses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source components used by the app. Tap one to see its license.'**
+  String get licensesPackagesBody;
+
+  /// Number of licenses of a package.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 license} other{{count} licenses}}'**
+  String licensesCount(int count);
 }
 
 class _AppLocalizationsDelegate

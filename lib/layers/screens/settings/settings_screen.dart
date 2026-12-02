@@ -6,11 +6,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:hymnal_app/constants/app_links.dart';
 import 'package:hymnal_app/constants/developer_info.dart';
-import 'package:hymnal_app/core/constants/app_assets.dart';
 import 'package:hymnal_app/l10n/generated/app_localizations.dart';
 import 'package:hymnal_app/layers/screens/developer/developer_screen.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_catalog_screen.dart';
 import 'package:hymnal_app/layers/screens/glass_lab/glass_lab_screen.dart';
+import 'package:hymnal_app/layers/screens/settings/licenses_screen.dart';
 import 'package:hymnal_app/services/background_service.dart';
 import 'package:hymnal_app/services/screen_awake.dart';
 import 'package:hymnal_app/services/favorites_service.dart';
@@ -19,6 +19,7 @@ import 'package:hymnal_app/services/settings_service.dart';
 import 'package:hymnal_app/styles/glass/glass_tokens.dart';
 import 'package:hymnal_app/styles/glass/glass_typography.dart';
 import 'package:hymnal_app/utils/platform_helper.dart';
+import 'package:hymnal_app/widgets/detail_opener.dart';
 import 'package:hymnal_app/widgets/glass/glass_sheet.dart';
 import 'package:hymnal_app/widgets/glass/glass_card.dart';
 import 'package:hymnal_app/widgets/glass/glass_controls.dart';
@@ -229,7 +230,7 @@ class _SettingsScreenState extends _SettingsController {
                       _Row(
                         icon: Icons.inventory_2_outlined,
                         title: l10n.licenses,
-                        onTap: () => _showLicenses(l10n),
+                        onTap: _showLicenses,
                       ),
                       _Row(
                         icon: Icons.info_outline_rounded,
@@ -351,18 +352,11 @@ class _SettingsScreenState extends _SettingsController {
     );
   }
 
-  void _showLicenses(AppLocalizations l10n) {
-    showLicensePage(
-      context: context,
-      applicationIcon: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Image.asset(AppAssets.appIcon, width: 80, height: 80),
-      ),
-      applicationName: l10n.appName,
-      applicationVersion: '$_appVersion ($_buildNumber)',
-      applicationLegalese:
-          '${l10n.aboutDevelopers}\n\n'
-          '${l10n.applicationLegalese(DateTime.now().year.toString())}',
+  /// Licencias: en tableta, en el panel derecho.
+  void _showLicenses() {
+    DetailOpener.open(
+      context,
+      (_) => LicensesScreen(version: '$_appVersion ($_buildNumber)'),
     );
   }
 }

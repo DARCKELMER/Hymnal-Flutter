@@ -17,6 +17,7 @@ import 'package:hymnal_app/services/settings_service.dart';
 import 'package:hymnal_app/styles/glass/glass_tokens.dart';
 import 'package:hymnal_app/styles/glass/glass_typography.dart';
 import 'package:hymnal_app/widgets/app_scaffold.dart';
+import 'package:hymnal_app/widgets/detail_opener.dart';
 import 'package:hymnal_app/widgets/glass/glass_icon_button.dart';
 import 'package:hymnal_app/widgets/glass/glass_navigation_rail.dart';
 import 'package:hymnal_app/widgets/glass/glass_tab_bar.dart';
@@ -148,7 +149,10 @@ class _MainTabsScreenState extends _MainTabsController {
         open: _openSearch,
         child: HymnOpener(
           onOpen: windowClass.showsDetail ? _openInDetail : null,
-          child: scaffold,
+          child: DetailOpener(
+            onOpen: windowClass.showsDetail ? _openPageInDetail : null,
+            child: scaffold,
+          ),
         ),
       ),
     );
@@ -301,8 +305,27 @@ class _MainTabsScreenState extends _MainTabsController {
     );
   }
 
-  /// El himno elegido, a la derecha, sin navegar.
+  /// El himno elegido (u otra pantalla, como Licencias), a la derecha, sin
+  /// navegar.
   Widget _detailPane(AppLocalizations l10n) {
+    return ValueListenableBuilder<WidgetBuilder?>(
+      valueListenable: _detailPage,
+      builder: (context, page, _) {
+        if (page == null) return _hymnPane(l10n);
+        return _SlideIn(
+          key: ObjectKey(page),
+          child: PaneScope(
+            child: DetailPage(
+              onClose: _closeDetailPage,
+              child: Builder(builder: page),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _hymnPane(AppLocalizations l10n) {
     final tokens = GlassTokens.of(context);
     return ValueListenableBuilder<_SelectedHymn?>(
       valueListenable: _selectedHymn,
@@ -401,4 +424,39 @@ class _HymnalBadge extends StatelessWidget {
       },
     );
   }
+}
+
+/// Entra deslizándose desde la derecha, como las demás pantallas (sin
+/// desvanecer: el cristal no se dibuja bien dentro de una capa de opacidad).
+class _SlideIn extends StatefulWidget {
+  const _SlideIn({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<_SlideIn> createState() => _SlideInState();
+}
+
+class _SlideInState extends State<_SlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+  )..forward();
+
+  late final Animation<Offset> _offset = Tween<Offset>(
+    begin: const Offset(1, 0),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: SlideTransition(position: _offset, child: widget.child),
+  );
 }

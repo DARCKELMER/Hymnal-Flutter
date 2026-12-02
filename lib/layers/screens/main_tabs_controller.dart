@@ -29,6 +29,10 @@ abstract class _MainTabsController extends State<MainTabsScreen> {
   /// Himno abierto a la derecha en la vista expandida.
   final ValueNotifier<_SelectedHymn?> _selectedHymn = ValueNotifier(null);
 
+  /// Otra pantalla abierta a la derecha (p. ej. Licencias); tapa el himno
+  /// hasta cerrarla.
+  final ValueNotifier<WidgetBuilder?> _detailPage = ValueNotifier(null);
+
   WindowClass? _lastWindowClass;
 
   /// Búsqueda integrada en la barra (la lupa se transforma en el campo).
@@ -44,6 +48,7 @@ abstract class _MainTabsController extends State<MainTabsScreen> {
     _searchController.dispose();
     _searchFocus.dispose();
     _selectedHymn.dispose();
+    _detailPage.dispose();
     super.dispose();
   }
 
@@ -83,12 +88,18 @@ abstract class _MainTabsController extends State<MainTabsScreen> {
 
   /// Abre el himno a la derecha (vista expandida).
   void _openInDetail(String hymnalId, int number, {bool skipHistory = false}) {
+    _detailPage.value = null;
     _selectedHymn.value = (
       hymnalId: hymnalId,
       number: number,
       skipHistory: skipHistory,
     );
   }
+
+  /// Abre otra pantalla a la derecha (vista expandida).
+  void _openPageInDetail(WidgetBuilder builder) => _detailPage.value = builder;
+
+  void _closeDetailPage() => _detailPage.value = null;
 
   void _openSearch() {
     if (_searchOpen) return;

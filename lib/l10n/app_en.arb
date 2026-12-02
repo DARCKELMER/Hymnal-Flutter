@@ -802,5 +802,34 @@
   "developerLinux": "Linux servers",
   "@developerLinux": {
     "description": "Developer profile screen."
+  },
+  "licensesHymnsTitle": "Hymns and music",
+  "@licensesHymnsTitle": {
+    "description": "Licenses screen."
+  },
+  "licensesHymnsBody": "The lyrics and music of each hymn belong to their authors and publishers. When a hymn is under copyright, the notice appears below its title, next to the authors.",
+  "@licensesHymnsBody": {
+    "description": "Licenses screen."
+  },
+  "licensesFonts": "Fonts",
+  "@licensesFonts": {
+    "description": "Licenses screen."
+  },
+  "licensesPackages": "Code packages",
+  "@licensesPackages": {
+    "description": "Licenses screen."
+  },
+  "licensesPackagesBody": "Open source components used by the app. Tap one to see its license.",
+  "@licensesPackagesBody": {
+    "description": "Licenses screen."
+  },
+  "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
+  "@licensesCount": {
+    "description": "Number of licenses of a package.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

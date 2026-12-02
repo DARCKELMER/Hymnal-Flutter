@@ -585,4 +585,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerLinux => 'Linux servers';
+
+  @override
+  String get licensesHymnsTitle => 'Hymns and music';
+
+  @override
+  String get licensesHymnsBody =>
+      'The lyrics and music of each hymn belong to their authors and publishers. When a hymn is under copyright, the notice appears below its title, next to the authors.';
+
+  @override
+  String get licensesFonts => 'Fonts';
+
+  @override
+  String get licensesPackages => 'Code packages';
+
+  @override
+  String get licensesPackagesBody =>
+      'Open source components used by the app. Tap one to see its license.';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licenses',
+      one: '1 license',
+    );
+    return '$_temp0';
+  }
 }

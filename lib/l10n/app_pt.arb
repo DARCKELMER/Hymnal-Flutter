@@ -237,5 +237,11 @@
   "developerContact": "Contato",
   "developerEmail": "E-mail",
   "developerCloudDevOps": "Cloud DevOps",
-  "developerLinux": "Servidores Linux"
+  "developerLinux": "Servidores Linux",
+  "licensesHymnsTitle": "Hinos e música",
+  "licensesHymnsBody": "As letras e a música de cada hino pertencem aos seus autores e editoras. Quando um hino tem direitos autorais, o aviso aparece abaixo do título, junto aos autores.",
+  "licensesFonts": "Fontes",
+  "licensesPackages": "Pacotes de código",
+  "licensesPackagesBody": "Componentes de código aberto usados pelo app. Toque em um para ver a licença.",
+  "licensesCount": "{count, plural, =1{1 licença} other{{count} licenças}}"
 }
